@@ -1,0 +1,7 @@
+kode_aset_pu,kd_wil,kel_lokasi,ruas_lokasi,jenis_infrastruktur,panjang_rusak_m,tingkat_kerusakan,status_saluran,lat_y,lon_x,tgl_update,catatan_lapangan
+DRN-MGL-09,Manggalaa,Antang,Jl. Antang Raya Depan Pasar,Drainase Primer,420,Kritis,Tersumbat Parah,-5.1672,119.4884,2026-12-10,Sedimen penuh dan sampah menyumbat box culvert
+DRN-PNK-11,Panakukang,Pampang,Jl. Pampang II Raya,Drainase Sekunder,310,Berat,Tersumbat Parah,-5.1469,119.4578,2026-12-10,Genangan 35 cm setiap hujan intensitas sedang
+DRN-TLO-07,Talo,Pannampu,Jl. Tinumbu - Pannampu,Drainase Primer,290,Berat,Perlu Pengerukan,-5.1195,119.4375,2026-12-10,Pendangkalan parah saat air pasang
+DRN-TML-05,Kec. Tamalate,Barombong,Jl. Poros Barombong KM 4,Gorong-gorong,180,Tinggi,Tersumbat,-5.1981,119.4052,2026-12-10,Perlu pembongkaran penutup beton liar
+DRN-BRK-08,Biring Kanaya,Sudiang,Jl. Perintis Kemerdekaan KM 16,Drainase Arteri,240,Tinggi,Perlu Pengerukan,-5.0882,119.5194,2026-12-10,Aliran terhambat sedimen proyek
+DRN-ERR-99,Rapocini,Karunrung,Jl. Hertasning Baru (Titik Uji Anomali GPS),Drainase Sekunder,120,Sedang,Perlu Verifikasi,-3.812,120.1945,2026-12-10,Koordinat GPS terinput keliru di luar batas Kota Makassar

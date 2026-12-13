@@ -1,0 +1,175 @@
+{
+  "server_name": "satukota-makassar-mcp",
+  "version": "1.0.0",
+  "description": "Official Model Context Protocol (MCP) Server untuk interoperabilitas data 5 OPD Kota Makassar (PU, DLH, Disdukcapil, Dinkes, Dinsos) & E-Monev.",
+  "tools": [
+    {
+      "name": "list_makassar_agencies",
+      "description": "Mengambil daftar 5 OPD Kota Makassar beserta status keterhubungan data hub, skor kualitas data, dan ringkasan serapan E-Monev.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sync_status": {
+            "type": "string",
+            "description": "Filter status sinkronisasi: ALL, CONNECTED, PENDING_SYNC, atau NEEDS_REVIEW.",
+            "enum": ["ALL", "CONNECTED", "PENDING_SYNC", "NEEDS_REVIEW"]
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "get_emonev_summary",
+      "description": "Mengambil ringkasan E-Monev Kota Makassar (APBD, DPA, realisasi keuangan/fisik/kinerja, peringkat SKPD, dan status integrasi lintas-OPD).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tahun": {
+            "type": "integer",
+            "description": "Tahun penganggaran (2024, 2025, atau 2026)."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "map_opd_schema",
+      "description": "Menjalankan AI Semantic Schema Mapping untuk memetakan kolom CSV/JSON mentah dari OPD ke Skema Kanonik Satu Data Makassar.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "agency_code": {
+            "type": "string",
+            "description": "Kode OPD sumber: DINKES, DINSOS, PU, DLH, atau DISDUKCAPIL.",
+            "enum": ["DINKES", "DINSOS", "PU", "DLH", "DISDUKCAPIL"]
+          },
+          "use_sample": {
+            "type": "boolean",
+            "description": "Memuat file CSV mentah sampel resmi milik OPD tersebut."
+          }
+        },
+        "required": ["agency_code"]
+      }
+    },
+    {
+      "name": "sync_opd_dataset",
+      "description": "Menyinkronkan dataset mentah OPD ke SATUKOTA Data Hub: AI Schema Mapping, normalisasi 15 kecamatan BPS Makassar, dan deteksi konflik otomatis.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "agency_code": {
+            "type": "string",
+            "description": "Kode OPD yang akan disinkronkan: DINKES, DINSOS, PU, atau DLH.",
+            "enum": ["DINKES", "DINSOS", "PU", "DLH"]
+          }
+        },
+        "required": ["agency_code"]
+      }
+    },
+    {
+      "name": "get_kecamatan_360",
+      "description": "Mengambil profil terpadu 360 derajat satu kecamatan di Kota Makassar (anggaran paket E-Monev + drainase PU + TPS DLH + DBD Dinkes + bansos & konflik Dinsos-Capil).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "kecamatan": {
+            "type": "string",
+            "description": "Nama kecamatan (mendukung typo seperti Panakukang/Manggalaa) atau kode BPS 6 digit."
+          }
+        },
+        "required": ["kecamatan"]
+      }
+    },
+    {
+      "name": "detect_budget_vs_field_gaps",
+      "description": "Mendeteksi kecamatan Kota Makassar yang mengalami kesenjangan antara serapan anggaran E-Monev rendah/stagnan dan risiko lapangan kritis lintas-OPD.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "min_risk_score": {
+            "type": "number",
+            "description": "Ambang skor risiko gabungan minimum (0-100)."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "list_cross_opd_conflicts",
+      "description": "Mengambil daftar konflik data lintas-OPD (Bansos Dinsos vs Status Meninggal/Pindah Disdukcapil, penerima ganda, anomali wilayah) dengan PII tersamar UU PDP.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "Filter status resolusi: ALL, OPEN, VERIFIED_SYNCED, atau SENT_TO_OPD.",
+            "enum": ["ALL", "OPEN", "VERIFIED_SYNCED", "SENT_TO_OPD"]
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "resolve_data_conflict",
+      "description": "Menyelesaikan atau meneruskan temuan konflik data lintas-OPD oleh Data Steward dan mencatat Audit Trail SPBE.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "conflict_id": {
+            "type": "integer",
+            "description": "ID numerik konflik dari list_cross_opd_conflicts."
+          },
+          "resolution_status": {
+            "type": "string",
+            "description": "Status baru: VERIFIED_SYNCED, SENT_TO_OPD, atau DISMISSED.",
+            "enum": ["VERIFIED_SYNCED", "SENT_TO_OPD", "DISMISSED"]
+          },
+          "steward_note": {
+            "type": "string",
+            "description": "Catatan verifikasi petugas Data Steward."
+          }
+        },
+        "required": ["conflict_id", "resolution_status"]
+      }
+    },
+    {
+      "name": "exchange_agency_data",
+      "description": "Mensimulasikan pertukaran data terkelola antar-OPD melalui Data Sharing Policy Matrix dengan PII Masking otomatis UU PDP dan Audit Trail.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "consumer_agency": {
+            "type": "string",
+            "description": "OPD pemohon data: DINSOS, DINKES, PU, atau BAPPEDA.",
+            "enum": ["DINSOS", "DINKES", "PU", "BAPPEDA"]
+          },
+          "provider_agency": {
+            "type": "string",
+            "description": "OPD penyedia data: DISDUKCAPIL, DINSOS, PU, DLH, atau DINKES.",
+            "enum": ["DISDUKCAPIL", "DINSOS", "PU", "DLH", "DINKES"]
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Batas jumlah record yang dikembalikan (1-10)."
+          }
+        },
+        "required": ["consumer_agency", "provider_agency"]
+      }
+    },
+    {
+      "name": "generate_executive_briefing",
+      "description": "Menyusun Memo Kebijakan Eksekutif untuk Wali Kota Makassar berbasis data live 5 OPD, kesenjangan anggaran vs lapangan, stunting/DBD, dan konflik verval DTSEN Desil 1-5 menggunakan LLM Colab Pro (Gemma/Qwen) atau fallback terstruktur.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tahun": {
+            "type": "integer",
+            "description": "Tahun penganggaran acuan (default 2026)."
+          }
+        },
+        "required": []
+      }
+    }
+  ]
+}
+

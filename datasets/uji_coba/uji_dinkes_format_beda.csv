@@ -1,0 +1,10 @@
+unit_puskesmas,wilayah_kecamatan,nama_kel,jumlah_dbd,jumlah_diare,level_risiko,tanggal_lapor,uraian_lapangan
+Puskesmas Antang Perumnas,Manggalaa,Antang,31,26,Kritis,2026-12-12,Lonjakan DBD dan 40 balita risiko stunting di sekitar Perumnas Antang
+Puskesmas Batua Raya,Panakukang,Masale,27,21,Kritis,2026-12-12,Klaster DBD dan 34 balita risiko stunting di belakang Jl. A.P. Pettarani
+Puskesmas Kaluku Bodoa,Talo,Pannampu,24,22,Kritis,2026-12-12,Sanitasi padat penduduk dengan 46 balita berisiko stunting
+Puskesmas Jongaya,Kec. Tamalate,Jongaya,18,15,Tinggi,2026-12-12,Peningkatan DBD dan 37 balita risiko stunting koridor Daeng Tata
+Puskesmas Layang,Bonto ala,Bontoala Tua,16,17,Tinggi,2026-12-12,Kasus diare dekat Pasar Terong dan 19 balita dalam pemantauan gizi
+Puskesmas Kassi-Kassi,Rapocini,Karunrung,11,8,Sedang,2026-12-12,Intervensi PMT stunting dan pemeriksaan jentik berjalan rutin
+Puskesmas Sudiang Raya,Biring Kanaya,Daya,14,10,Sedang,2026-12-12,Tren DBD moderat dan 29 balita sasaran percepatan zero stunting
+Puskesmas Makkasau,U. Pandang,Losari,4,3,Normal,2026-12-12,Situasi kesehatan lingkungan terkendali
+

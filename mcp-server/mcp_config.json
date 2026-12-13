@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "satukota-makassar": {
+      "command": "uv",
+      "args": [
+        "--directory",
+        "/home/alpha/Documents/lontara/mcp-server",
+        "run",
+        "python",
+        "server.py"
+      ],
+      "env": {
+        "SATUKOTA_API_URL": "http://127.0.0.1:8000"
+      }
+    }
+  }
+}
+

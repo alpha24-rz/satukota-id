@@ -1,0 +1,41 @@
+kode_aset_pu,kd_wil,kel_lokasi,ruas_lokasi,jenis_infrastruktur,panjang_rusak_m,tingkat_kerusakan,status_saluran,lat_y,lon_x,tgl_update,catatan_lapangan
+DRN-MGL-01,Manggala,Antang,Drainase Primer Perumnas Antang Blok 6-10,Drainase Primer,480,KRITIS,Tersumbat Parah,-5.1647,119.4878,2026-12-10,Genangan rutin 40-60 cm saat hujan deras; sedimen tebal dan sampah menyumbat gorong-gorong.
+DRN-MGL-02,Manggala,Antang,Box Culvert Jl. Kecaping Raya - Nipa-Nipa,Box Culvert,350,KRITIS,Perlu Pelebaran,-5.169,119.4932,2026-12-10,Saluran eksisting 50 cm tidak menampung debit puncak; prioritas pelebaran ke 80 cm.
+DRN-MGL-03,Manggala,Tamangapa,Saluran Pembuangan Jl. Tamangapa Raya,Drainase Sekunder,310,BERAT,Tersumbat Parah,-5.1765,119.496,2026-12-09,Limpasan sedimen dari zona TPA mempersempit saluran pembuangan.
+DRN-MGL-04,Manggala,Borong,Drainase Jl. Borong Raya - Toddopuli Timur,Drainase Sekunder,240,TINGGI,Perlu Pengerukan,-5.1618,119.4755,2026-12-09,Genangan 25-35 cm bertahan 3 jam setelah hujan lebat.
+DRN-MGL-05,Manggala,Bangkala,Saluran Lingkungan Bangkala Dalam,Drainase Lingkungan,190,TINGGI,Tersumbat,-5.171,119.482,2026-12-09,Inlet tertutup beton warga dan endapan lumpur.
+DRN-PNK-01,Panakkukang,Masale,Drainase Sekunder Jl. A.P. Pettarani - Masale,Drainase Sekunder,360,KRITIS,Tersumbat Parah,-5.1502,119.4525,2026-12-10,Air meluap ke ruas jalan arteri dan permukiman padat Masale.
+DRN-PNK-02,Panakkukang,Pampang,Saluran Jl. Pampang II Raya - Kanal Sinrijala,Kanal Drainase,320,KRITIS,Tersumbat Parah,-5.1462,119.4584,2026-12-10,Pendangkalan kanal memicu genangan permukiman padat 4 RW.
+DRN-PNK-03,Panakkukang,Paropo,Drainase Jl. Paropo Raya - Toddopuli,Drainase Sekunder,210,TINGGI,Perlu Pengerukan,-5.1558,119.4612,2026-12-09,Sedimen 40% dari kapasitas saluran.
+DRN-PNK-04,Panakkukang,Panaikang,Saluran Koridor Jl. Urip Sumoharjo - Panaikang,Drainase Arteri,180,SEDANG,Perlu Pengerukan,-5.1398,119.4555,2026-12-08,Perlu pembersihan berkala menjelang puncak musim hujan.
+DRN-TLO-01,Tallo,Pannampu,Kanal Sekunder Pannampu - Tinumbu,Kanal Drainase,340,BERAT,Tersumbat Parah,-5.1194,119.4376,2026-12-10,Pendangkalan kanal menghambat pembuangan saat pasang air laut.
+DRN-TLO-02,Tallo,Rappokalling,Drainase Jl. Rappokalling Raya,Drainase Sekunder,270,TINGGI,Tersumbat,-5.1225,119.4465,2026-12-09,Limbah padat dan sedimen menyumbat mulut gorong-gorong.
+DRN-TLO-03,Tallo,Kaluku Bodoa,Saluran Lingkungan Kaluku Bodoa,Drainase Lingkungan,230,TINGGI,Perlu Pengerukan,-5.1152,119.4335,2026-12-09,Aliran balik terjadi saat rob tinggi.
+DRN-TLO-04,Tallo,Buloa,Drainase Pesisir Buloa - Tol Reformasi,Drainase Pesisir,160,SEDANG,Perlu Pengerukan,-5.1108,119.442,2026-12-08,Sedimen pasir pantai masuk ke hilir saluran.
+DRN-TML-01,Tamalate,Jongaya,Drainase Jl. Daeng Tata - Jongaya,Drainase Sekunder,260,TINGGI,Perlu Pengerukan,-5.1804,119.422,2026-12-10,Saluran menyempit akibat bangunan liar dan sedimen.
+DRN-TML-02,Tamalate,Barombong,Gorong-gorong Jl. Poros Barombong KM 3,Gorong-gorong,220,TINGGI,Tersumbat,-5.1972,119.406,2026-12-09,Genangan rob & hujan menumpuk di akses utama warga.
+DRN-TML-03,Tamalate,Mangasa,Drainase Jl. Sultan Alauddin II - Mangasa,Drainase Sekunder,195,SEDANG,Perlu Pengerukan,-5.1845,119.434,2026-12-09,Perlu normalisasi inlet persimpangan.
+DRN-TML-04,Tamalate,Mannuruki,Saluran Lingkungan Mannuruki Raya,Drainase Lingkungan,145,SEDANG,Normal,-5.177,119.4295,2026-12-08,Aliran cukup lancar pasca kerja bakti.
+DRN-BRK-01,Biringkanaya,Daya,Saluran Koridor Jl. Perintis Kemerdekaan KM 14,Drainase Arteri,240,TINGGI,Perlu Pengerukan,-5.1072,119.5065,2026-12-10,Aliran melambat saat jam puncak hujan di depan Pasar Daya.
+DRN-BRK-02,Biringkanaya,Paccerakkang,Drainase Jl. Paccerakkang Raya,Drainase Sekunder,265,TINGGI,Tersumbat,-5.118,119.521,2026-12-09,Genangan 30 cm di perempatan Paccerakkang.
+DRN-BRK-03,Biringkanaya,Sudiang,Saluran Perumahan Sudiang Raya,Drainase Lingkungan,175,SEDANG,Perlu Pengerukan,-5.089,119.518,2026-12-08,Sedimen ringan di blok timur.
+DRN-BNT-01,Bontoala,Bontoala Tua,Saluran Sekitar Pasar Terong,Drainase Lingkungan,220,TINGGI,Tersumbat,-5.1292,119.4234,2026-12-10,Sisa limbah pasar menyumbat saluran permukaan.
+DRN-BNT-02,Bontoala,Layang,Drainase Jl. Tinumbu - Layang,Drainase Sekunder,185,SEDANG,Perlu Pengerukan,-5.1248,119.426,2026-12-09,Sedimen organik menumpuk dekat pasar.
+DRN-BNT-03,Bontoala,Gaddong,Saluran Jl. Masjid Raya - Gaddong,Drainase Sekunder,130,SEDANG,Normal,-5.1318,119.4205,2026-12-08,Kondisi stabil.
+DRN-RPC-01,Rappocini,Karunrung,Drainase Jl. Hertasning - Minasa Upa,Drainase Primer,190,SEDANG,Perlu Pengerukan,-5.1682,119.446,2026-12-09,Genangan cepat surut dalam 2 jam.
+DRN-RPC-02,Rappocini,Minasa Upa,Saluran Blok G-K Perumnas Minasa Upa,Drainase Lingkungan,160,SEDANG,Perlu Pengerukan,-5.174,119.451,2026-12-08,Butuh pengerukan berkala triwulan IV.
+DRN-RPC-03,Rappocini,Gunung Sari,Drainase Jl. Sultan Alauddin - Gunung Sari,Drainase Arteri,140,RINGAN,Normal,-5.1715,119.4365,2026-12-08,Berfungsi baik.
+DRN-TLR-01,Tamalanrea,Kapasa,Drainase Pintu 1 Unhas - Kapasa,Drainase Arteri,170,SEDANG,Normal,-5.129,119.491,2026-12-09,Pengerukan parsial telah dilakukan bulan lalu.
+DRN-TLR-02,Tamalanrea,Tamalanrea Indah,Saluran Jl. Perintis Kemerdekaan KM 9,Drainase Arteri,155,SEDANG,Perlu Pengerukan,-5.1342,119.4865,2026-12-08,Terdapat genangan tipis saat hujan deras.
+DRN-TLR-03,Tamalanrea,Buntusu,Drainase Perumahan BTP - Buntusu,Drainase Lingkungan,135,RINGAN,Normal,-5.122,119.5015,2026-12-08,Aliran normal.
+DRN-MKS-01,Makassar,Maccini,Saluran Jl. Maccini Sawah,Drainase Lingkungan,140,SEDANG,Normal,-5.1445,119.429,2026-12-09,"Aliran cukup lancar, butuh pemeliharaan rutin."
+DRN-MKS-02,Makassar,Bara-Baraya,Drainase Jl. Abu Bakar Lambogo,Drainase Sekunder,150,SEDANG,Perlu Pengerukan,-5.147,119.4235,2026-12-08,Sedimen ringan di persimpangan.
+DRN-MRS-01,Mariso,Mattoangin,Saluran Jl. Cendrawasih - Rajawali,Drainase Sekunder,110,RINGAN,Normal,-5.161,119.4075,2026-12-08,Berfungsi baik.
+DRN-MRS-02,Mariso,Panambungan,Saluran Pesisir Jl. Rajawali Lr. 5,Drainase Pesisir,125,SEDANG,Perlu Pengerukan,-5.1575,119.4045,2026-12-08,Terdampak pasang air laut sore hari.
+DRN-MMJ-01,Mamajang,Labuang Baji,Drainase Jl. Veteran Selatan,Drainase Sekunder,95,RINGAN,Normal,-5.1572,119.421,2026-12-08,Tidak ada laporan genangan baru.
+DRN-MMJ-02,Mamajang,Mandala,Saluran Jl. Baji Gau - Mandala,Drainase Lingkungan,105,RINGAN,Normal,-5.1605,119.417,2026-12-08,Aliran stabil.
+DRN-UJP-01,Ujung Pandang,Losari,Drainase & Pompa Kawasan Pantai Losari,Drainase Primer,80,RINGAN,Normal,-5.1425,119.4075,2026-12-09,Pompa air berfungsi optimal.
+DRN-WJO-01,Wajo,Butung,Drainase Koridor Pasar Butung,Drainase Lingkungan,120,SEDANG,Perlu Pengerukan,-5.1258,119.4112,2026-12-09,Sedimen ringan di beberapa inlet.
+DRN-UJT-01,Ujung Tanah,Pattingalloang,Saluran Pesisir Sabutung,Drainase Pesisir,160,SEDANG,Perlu Pengerukan,-5.1118,119.415,2026-12-09,Terdampak pasang surut.
+DRN-UJT-02,Ujung Tanah,Cambaya,Drainase Kawasan Pelabuhan Paotere - Cambaya,Drainase Pesisir,145,SEDANG,Perlu Pengerukan,-5.1085,119.4202,2026-12-08,Genangan rob ringan.
+DRN-SKR-01,Kepulauan Sangkarrang,Barrang Lompo,Saluran Lingkungan Pulau Barrang Lompo,Drainase Pulau,60,RINGAN,Normal,-5.051,119.3265,2026-12-08,Kondisi stabil.

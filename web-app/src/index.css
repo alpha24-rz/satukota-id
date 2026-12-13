@@ -1,0 +1,121 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+:root {
+  /* Merek Inti (2 core + 1 accent) */
+  --sk-brand-blue: #2563eb;
+  --sk-brand-navy: #1e3a8a;
+  --sk-brand-gold: #facc15;
+
+  /* Permukaan & Tinta Netral */
+  --sk-canvas: #f4f6fa;
+  --sk-surface: #ffffff;
+  --sk-surface-muted: #f8fafc;
+  --sk-border: #d8e0ec;
+  --sk-border-subtle: #e5ebf3;
+  --sk-ink-primary: #0f172a;
+  --sk-ink-body: #334155;
+  --sk-ink-muted: #475569;
+
+  /* Status Semantik (WCAG AA >= 5.0:1) */
+  --sk-status-danger-fg: #9f1239;
+  --sk-status-danger-bg: #ffe4e6;
+  --sk-status-danger-solid: #b91c1c;
+  --sk-status-warn-fg: #92400e;
+  --sk-status-warn-bg: #fef3c7;
+  --sk-status-warn-solid: #c2410c;
+  --sk-status-ok-fg: #065f46;
+  --sk-status-ok-bg: #ecfdf5;
+  --sk-status-ok-solid: #047857;
+  --sk-status-info-fg: #1e40af;
+  --sk-status-info-bg: #eff6ff;
+
+  /* Skala Radius 3 Tingkat */
+  --sk-radius-panel: 8px;
+  --sk-radius-control: 6px;
+  --sk-radius-tag: 4px;
+
+  /* Elevasi Terukur */
+  --sk-shadow-shell: 0 2px 10px rgba(15, 23, 42, 0.08);
+  --sk-shadow-overlay: 0 12px 28px rgba(15, 23, 42, 0.22);
+}
+
+@layer base {
+  html {
+    color: var(--sk-ink-primary);
+    background-color: var(--sk-canvas);
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--sk-canvas);
+    color: var(--sk-ink-primary);
+    overflow-x: clip;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  /* Base interaction affordances (R-39) */
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type='checkbox']:not(:disabled),
+  input[type='radio']:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  [role='tab']:not([aria-disabled='true']),
+  [role='switch']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  textarea:disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+
+  /* Consistent high-contrast keyboard focus ring (R-32) */
+  a[href]:focus-visible,
+  button:focus-visible,
+  select:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--sk-brand-navy);
+    outline-offset: 2px;
+  }
+}
+
+.sk-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.sk-panel {
+  background-color: var(--sk-surface);
+  border: 1px solid var(--sk-border);
+  border-radius: var(--sk-radius-panel);
+}
+
+.leaflet-container {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  z-index: 10;
+}
+
+/* Respect user motion preference (R-39) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

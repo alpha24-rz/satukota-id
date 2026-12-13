@@ -1,0 +1,7 @@
+id_tps,nm_kec,kel_area,nama_tps,beban_kapasitas_pct,kapasitas_ton,tingkat_risiko,status_angkut,tgl_rekam,ket_operasional
+TPS-MGL-08,Manggalaa,Antang,TPS Pasar Antang Timur,112,18,Kritis,Terlambat Angkut,2026-12-10,Tumpukan meluber hingga menutup mulut saluran drainase
+TPS-PNK-06,Panakukang,Masale,TPS Masale - Pettarani,98,14,Tinggi,Overkapasitas,2026-12-10,Volume meningkat 30% butuh 2 armada tambahan
+TPS-BNT-04,Bonto ala,Bontoala Tua,TPS Pasar Terong Utara,104,16,Kritis,Overkapasitas,2026-12-10,Sampah organik pasar menumpuk 3 hari bau menyengat
+TPS-TLO-05,Talo,Pannampu,TPS Pannampu Timur,94,12,Tinggi,Terlambat Angkut,2026-12-10,Akses truk terhambat genangan saat sore hari
+TPS-TML-06,Kec. Tamalate,Jongaya,TPS Daeng Tata Selatan,83,11,Tinggi,Padat,2026-12-10,Permintaan tambah ritase akhir pekan
+TPS-BRK-07,Biring Kanaya,Daya,TPS Daya Niaga,86,15,Tinggi,Padat,2026-12-10,Peningkatan timbulan sampah kawasan pasar

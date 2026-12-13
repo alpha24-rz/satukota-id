@@ -1,0 +1,36 @@
+id_tps,nm_kec,kel_area,nama_tps,beban_kapasitas_pct,kapasitas_ton,tingkat_risiko,status_angkut,tgl_rekam,ket_operasional
+TPS-MGL-01,Manggala,Antang,TPS Antang Raya & Zona TPA Tamangapa,106,18,KRITIS,Overkapasitas,2026-12-10,"Sampah meluber hingga tepi saluran drainase, jadwal angkut tertahan antrean TPA."
+TPS-MGL-02,Manggala,Tamangapa,TPS Transito Tamangapa,98,16,KRITIS,Overkapasitas,2026-12-10,Antrean armada menumpuk saat curah hujan tinggi.
+TPS-MGL-03,Manggala,Borong,TPS Borong Raya Timur,84,12,TINGGI,Padat,2026-12-09,Perlu 1 ritase tambahan malam hari.
+TPS-MGL-04,Manggala,Bangkala,TPS Bangkala Perumnas,76,10,SEDANG,Terjadwal,2026-12-09,Pengangkutan pagi rutin.
+TPS-PNK-01,Panakkukang,Masale,TPS Masale - Pampang,96,14,KRITIS,Overkapasitas,2026-12-10,Kapasitas harian terlampaui 3 hari terakhir.
+TPS-PNK-02,Panakkukang,Pampang,TPS Pampang II Raya,92,13,TINGGI,Terlambat Angkut,2026-12-10,Tumpukan plastik di tepi kanal Sinrijala.
+TPS-PNK-03,Panakkukang,Paropo,TPS Pasar Toddopuli - Paropo,85,15,TINGGI,Padat,2026-12-09,Lonjakan sampah pasar harian.
+TPS-PNK-04,Panakkukang,Panaikang,TPS Panaikang,68,11,SEDANG,Terjadwal,2026-12-09,Terkendali dengan 2 shift.
+TPS-TLO-01,Tallo,Pannampu,TPS Pannampu - Kaluku Bodoa,91,13,TINGGI,Terlambat Angkut,2026-12-10,Volume padat di permukiman tepi kanal.
+TPS-TLO-02,Tallo,Rappokalling,TPS Pasar Rappokalling,88,12,TINGGI,Padat,2026-12-09,Sampah organik pasar butuh angkut subuh.
+TPS-TLO-03,Tallo,Buloa,TPS Buloa Pesisir,71,9,SEDANG,Terjadwal,2026-12-09,Armada reguler lancar.
+TPS-BNT-01,Bontoala,Bontoala Tua,TPS Pasar Terong,98,16,KRITIS,Terlambat Angkut,2026-12-10,Tumpukan sampah organik pasar memicu bau dan lalat tinggi.
+TPS-BNT-02,Bontoala,Layang,TPS Layang Utara,82,11,TINGGI,Padat,2026-12-09,Peningkatan sampah rumah tangga akhir pekan.
+TPS-BNT-03,Bontoala,Gaddong,TPS Gaddong,65,9,SEDANG,Terjadwal,2026-12-08,Terangkut rutin.
+TPS-TML-01,Tamalate,Jongaya,TPS Daeng Tata - Jongaya,81,11,TINGGI,Padat,2026-12-10,Butuh tambahan 1 ritase malam.
+TPS-TML-02,Tamalate,Barombong,TPS Poros Barombong,74,10,SEDANG,Terjadwal,2026-12-09,Akses armada lancar.
+TPS-TML-03,Tamalate,Mangasa,TPS Mangasa - Alauddin,78,12,TINGGI,Padat,2026-12-09,Volume naik dari kawasan niaga.
+TPS-BRK-01,Biringkanaya,Daya,TPS Pasar Daya,79,15,TINGGI,Padat,2026-12-10,Lonjakan sampah niaga akhir pekan.
+TPS-BRK-02,Biringkanaya,Sudiang,TPS Sudiang Raya,69,12,SEDANG,Terjadwal,2026-12-09,Pengangkutan pagi rutin.
+TPS-BRK-03,Biringkanaya,Paccerakkang,TPS Paccerakkang,73,11,SEDANG,Terjadwal,2026-12-09,Kondisi stabil.
+TPS-RPC-01,Rappocini,Karunrung,TPS Hertasning - Karunrung,64,10,SEDANG,Terjadwal,2026-12-09,Terangkut rutin pagi hari.
+TPS-RPC-02,Rappocini,Minasa Upa,TPS Minasa Upa,61,10,SEDANG,Terjadwal,2026-12-09,Bank sampah kelurahan aktif.
+TPS-RPC-03,Rappocini,Gunung Sari,TPS Gunung Sari,57,9,SEDANG,Terangkut Normal,2026-12-08,Kondisi bersih.
+TPS-TLR-01,Tamalanrea,Kapasa,TPS Tamalanrea - Kapasa,67,12,SEDANG,Terjadwal,2026-12-09,Terkendali.
+TPS-TLR-02,Tamalanrea,Buntusu,TPS BTP - Buntusu,63,11,SEDANG,Terjadwal,2026-12-08,Terangkut rutin.
+TPS-MKS-01,Makassar,Maccini,TPS Maccini Raya,58,9,SEDANG,Terangkut Normal,2026-12-09,Kondisi stabil.
+TPS-MKS-02,Makassar,Bara-Baraya,TPS Bara-Baraya,62,8,SEDANG,Terjadwal,2026-12-08,Shift pagi optimal.
+TPS-WJO-01,Wajo,Butung,TPS Pasar Butung,66,11,SEDANG,Terjadwal,2026-12-09,Shift malam efektif.
+TPS-WJO-02,Wajo,Malimongan,TPS Malimongan,54,8,RENDAH,Terangkut Normal,2026-12-08,Kondisi bersih.
+TPS-UJT-01,Ujung Tanah,Pattingalloang,TPS Sabutung,62,8,SEDANG,Terjadwal,2026-12-09,Armada reguler lancar.
+TPS-UJT-02,Ujung Tanah,Cambaya,TPS Pelabuhan Paotere - Cambaya,70,9,SEDANG,Terjadwal,2026-12-08,Sampah pesisir terangkut harian.
+TPS-MRS-01,Mariso,Mattoangin,TPS Mattoangin,48,8,RENDAH,Terangkut Normal,2026-12-08,Bersih dan terangkut tepat waktu.
+TPS-MMJ-01,Mamajang,Labuang Baji,TPS Mandala - Labuang Baji,44,7,RENDAH,Terangkut Normal,2026-12-08,Kondisi terkendali.
+TPS-UJP-01,Ujung Pandang,Losari,TPS Kawasan Losari,39,9,RENDAH,Terangkut Normal,2026-12-09,Pengangkutan prioritas zona wisata.
+TPS-SKR-01,Kepulauan Sangkarrang,Barrang Lompo,TPS Pulau Barrang Lompo,52,4,SEDANG,Terjadwal,2026-12-08,Pengangkutan kapal sampah 2x seminggu.
