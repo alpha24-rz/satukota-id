@@ -163,27 +163,45 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
 
   return (
     <div className="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-white text-zinc-900">
-      {/* Left Half: Clean Neutral Alabaster Panel with Thin Sky Blue Accent */}
-      <aside className="bg-[#F7F7F8] text-zinc-900 border-b lg:border-b-0 lg:border-r border-zinc-200/80 px-6 py-8 sm:px-12 sm:py-10 lg:px-14 lg:py-12 flex flex-col justify-between gap-10">
-        <div className="flex items-center gap-2.5">
-          <span
-            aria-hidden="true"
-            className="w-7 h-7 rounded-lg bg-[#18181B] text-white font-mono text-[11px] font-semibold inline-flex items-center justify-center relative"
-          >
-            <span>SK</span>
-            <span className="w-1.5 h-1.5 rounded-full bg-[#38BDF8] absolute top-1 right-1" />
+      {/* Left Half: Makassar Landmark Showcase Panel */}
+      <aside className="bg-[#F7F7F8] text-zinc-900 border-b lg:border-b-0 lg:border-r border-zinc-200/80 px-6 py-7 sm:px-10 sm:py-9 lg:px-12 lg:py-10 flex flex-col justify-between gap-7">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <span
+              aria-hidden="true"
+              className="w-7 h-7 rounded-lg bg-[#18181B] text-white font-mono text-[11px] font-semibold inline-flex items-center justify-center relative"
+            >
+              <span>SK</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-[#38BDF8] absolute top-1 right-1" />
+            </span>
+            <span className="font-bold text-base tracking-tight text-zinc-950">SATUKOTA AI</span>
+          </div>
+          <span className="font-mono text-[11px] font-medium text-zinc-600">
+            Kota Makassar
           </span>
-          <span className="font-bold text-base tracking-tight text-zinc-950">SATUKOTA AI</span>
         </div>
 
-        <div className="max-w-md my-auto py-4 lg:py-0">
-          <div className="w-8 h-[3px] rounded-full bg-[#0EA5E9] mb-5" aria-hidden="true" />
-          <h2 className="text-2xl sm:text-3xl lg:text-[34px] font-semibold leading-tight tracking-tight text-zinc-950">
-            Verifikasi data lintas-OPD Kota Makassar dalam satu layar.
-          </h2>
-          <p className="mt-4 text-sm sm:text-[15px] text-zinc-600 leading-relaxed">
-            Masuk untuk menyelaraskan data antar-instansi, memeriksa hasil verval otomatis, dan menjaga kepatuhan privasi UU PDP.
-          </p>
+        <div className="my-auto space-y-6">
+          <figure className="rounded-2xl overflow-hidden border border-zinc-200/90 bg-white shadow-[0_8px_28px_rgba(9,9,11,0.08)]">
+            <img
+              src="/makassar-login-illustration.webp"
+              alt="Ilustrasi ikon Kota Makassar: Kapal Phinisi, Menara Phinisi, Monumen Mandala, Pantai Losari, Masjid 99 Kubah, dan Patung Sultan Hasanuddin"
+              width={1024}
+              height={683}
+              fetchPriority="high"
+              className="w-full h-auto block object-cover"
+            />
+          </figure>
+
+          <div className="max-w-lg">
+            <div className="w-8 h-[3px] rounded-full bg-[#0EA5E9] mb-4" aria-hidden="true" />
+            <h2 className="text-xl sm:text-2xl lg:text-[28px] font-semibold leading-snug tracking-tight text-zinc-950">
+              Verifikasi data lintas-OPD Kota Makassar dalam satu layar.
+            </h2>
+            <p className="mt-2.5 text-xs sm:text-sm text-zinc-600 leading-relaxed">
+              Masuk untuk menyelaraskan data antar-instansi, memeriksa hasil verval otomatis, dan menjaga kepatuhan privasi UU PDP.
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-600">
