@@ -28,12 +28,24 @@ const BACKEND_URL_KEY = 'satukota_backend_url';
 let unauthorizedHandler: (() => void) | null = null;
 
 function normalizeBaseUrl(raw: string): string {
-  const cleaned = raw.trim().replace(/\/+$/, '');
+  let cleaned = raw.trim();
   if (!cleaned) return '';
-  if (/^https?:\/\//i.test(cleaned)) {
-    return cleaned;
+  // If user pasted a full 1-click link like https://app.vercel.app/?api=https://xxxx.trycloudflare.com
+  try {
+    const maybeUrl = new URL(/^https?:\/\//i.test(cleaned) ? cleaned : `https://${cleaned}`);
+    const nested = maybeUrl.searchParams.get('api') || maybeUrl.searchParams.get('backend');
+    if (nested) {
+      cleaned = nested.trim();
+    } else {
+      cleaned = `${maybeUrl.protocol}//${maybeUrl.host}`;
+    }
+  } catch {
+    cleaned = cleaned.replace(/\/+$/, '');
+    if (!/^https?:\/\//i.test(cleaned)) {
+      cleaned = `https://${cleaned}`;
+    }
   }
-  return `https://${cleaned}`;
+  return cleaned.replace(/\/+$/, '');
 }
 
 // Capture ?api=https://xxxx.trycloudflare.com once on page load for 1-click Colab demo linking
