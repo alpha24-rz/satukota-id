@@ -163,50 +163,62 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
 
   return (
     <div className="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-white text-zinc-900">
-      {/* Left Half: Makassar Landmark Showcase Panel */}
-      <aside className="bg-[#F7F7F8] text-zinc-900 border-b lg:border-b-0 lg:border-r border-zinc-200/80 px-6 py-7 sm:px-10 sm:py-9 lg:px-12 lg:py-10 flex flex-col justify-between gap-7">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
+      {/* Left Half: Full-Bleed Makassar Landmark Background Panel */}
+      <aside className="relative overflow-hidden min-h-[340px] sm:min-h-[400px] lg:min-h-screen bg-[#071320] text-white border-b lg:border-b-0 lg:border-r border-zinc-200/80 px-6 py-7 sm:px-10 sm:py-9 lg:px-12 lg:py-10 flex flex-col justify-between gap-10">
+        {/* Full-bleed hero image (HTML img with intrinsic dimensions & high priority per R-40) */}
+        <img
+          src="/makassar-login-illustration.webp"
+          alt=""
+          aria-hidden="true"
+          width={1024}
+          height={683}
+          fetchPriority="high"
+          className="absolute inset-0 w-full h-full object-cover object-center select-none pointer-events-none"
+        />
+
+        {/* Purposeful top + bottom scrim leaving center landmarks clear while guaranteeing WCAG AA contrast (R-25) */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-b from-[#071320]/70 via-transparent via-30% to-transparent pointer-events-none"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-t from-[#071320]/95 via-[#071320]/75 via-38% to-transparent pointer-events-none"
+        />
+
+        {/* Top Brand Row */}
+        <div className="relative z-10 flex items-center justify-between gap-3">
+          <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-[#071320]/75 border border-white/15">
             <span
               aria-hidden="true"
-              className="w-7 h-7 rounded-lg bg-[#18181B] text-white font-mono text-[11px] font-semibold inline-flex items-center justify-center relative"
+              className="w-6 h-6 rounded-md bg-white text-[#091827] font-mono text-[11px] font-bold inline-flex items-center justify-center relative"
             >
               <span>SK</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-[#38BDF8] absolute top-1 right-1" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#0EA5E9] absolute top-0.5 right-0.5" />
             </span>
-            <span className="font-bold text-base tracking-tight text-zinc-950">SATUKOTA AI</span>
+            <span className="font-bold text-sm tracking-tight text-white">SATUKOTA AI</span>
           </div>
-          <span className="font-mono text-[11px] font-medium text-zinc-600">
+          <span className="font-mono text-[11px] font-medium px-2.5 py-1 rounded-lg bg-[#071320]/70 border border-white/15 text-slate-100">
             Kota Makassar
           </span>
         </div>
 
-        <div className="my-auto space-y-6">
-          <figure className="rounded-2xl overflow-hidden border border-zinc-200/90 bg-white shadow-[0_8px_28px_rgba(9,9,11,0.08)]">
-            <img
-              src="/makassar-login-illustration.webp"
-              alt="Ilustrasi ikon Kota Makassar: Kapal Phinisi, Menara Phinisi, Monumen Mandala, Pantai Losari, Masjid 99 Kubah, dan Patung Sultan Hasanuddin"
-              width={1024}
-              height={683}
-              fetchPriority="high"
-              className="w-full h-auto block object-cover"
-            />
-          </figure>
-
+        {/* Bottom Copy & Footer Over Deep Contrast Scrim */}
+        <div className="relative z-10 mt-auto space-y-6 pt-24 lg:pt-32">
           <div className="max-w-lg">
-            <div className="w-8 h-[3px] rounded-full bg-[#0EA5E9] mb-4" aria-hidden="true" />
-            <h2 className="text-xl sm:text-2xl lg:text-[28px] font-semibold leading-snug tracking-tight text-zinc-950">
+            <div className="w-8 h-[3px] rounded-full bg-[#38BDF8] mb-4" aria-hidden="true" />
+            <h2 className="text-xl sm:text-2xl lg:text-[30px] font-semibold leading-snug tracking-tight text-white">
               Verifikasi data lintas-OPD Kota Makassar dalam satu layar.
             </h2>
-            <p className="mt-2.5 text-xs sm:text-sm text-zinc-600 leading-relaxed">
+            <p className="mt-2.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
               Masuk untuk menyelaraskan data antar-instansi, memeriksa hasil verval otomatis, dan menjaga kepatuhan privasi UU PDP.
             </p>
           </div>
-        </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-600">
-          <span>&copy; 2026 SATUKOTA AI &middot; Pemerintah Kota Makassar</span>
-          <span>Kepatuhan UU PDP &amp; SPBE</span>
+          <div className="pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-200">
+            <span>&copy; 2026 SATUKOTA AI &middot; Pemerintah Kota Makassar</span>
+            <span>Kepatuhan UU PDP &amp; SPBE</span>
+          </div>
         </div>
       </aside>
 
@@ -433,9 +445,8 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
               {backendNotice && (
                 <div
                   role={backendNotice.ok ? 'status' : 'alert'}
-                  className={`text-[11px] leading-relaxed flex items-start gap-1.5 ${
-                    backendNotice.ok ? 'text-[#065F46]' : 'text-[#9F1239]'
-                  }`}
+                  className={`text-[11px] leading-relaxed flex items-start gap-1.5 ${backendNotice.ok ? 'text-[#065F46]' : 'text-[#9F1239]'
+                    }`}
                 >
                   {backendNotice.ok ? (
                     <CheckCircle2 aria-hidden="true" className="w-3.5 h-3.5 shrink-0 mt-0.5" />
