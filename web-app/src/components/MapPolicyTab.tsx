@@ -26,11 +26,11 @@ interface MapPolicyTabProps {
 }
 
 const RISK_COLOR: Record<string, string> = {
-  KRITIS: '#B91C1C',
-  TINGGI: '#C2410C',
-  SEDANG: '#1D4ED8',
-  RENDAH: '#047857',
-  BELUM: '#475569',
+  KRITIS: '#BE123C',
+  TINGGI: '#D97706',
+  SEDANG: '#0369A1',
+  RENDAH: '#059669',
+  BELUM: '#52525B',
 };
 
 export function MapPolicyTab({
@@ -87,12 +87,12 @@ export function MapPolicyTab({
     lg.clearLayers();
 
     dashboard.kecamatan_profiles.forEach((k) => {
-      const color = RISK_COLOR[k.risk_level] || '#1D4ED8';
+      const color = RISK_COLOR[k.risk_level] || '#0369A1';
       const circle = L.circle([k.lat, k.lng], {
         radius: Math.max(550, Math.min(1650, 450 + k.compound_risk_score * 12)),
         color,
         fillColor: color,
-        fillOpacity: k.is_compound_zone ? 0.36 : 0.16,
+        fillOpacity: k.is_compound_zone ? 0.32 : 0.14,
         weight: k.kecamatan_code === selectedCode ? 3 : 1.5,
       });
       circle.bindTooltip(
@@ -157,23 +157,23 @@ export function MapPolicyTab({
   );
 
   return (
-    <div className="space-y-5">
-      {/* Executive Memo Header Strip */}
-      <section className="sk-panel p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-l-4 border-l-[#2563EB]">
-        <div className="space-y-1 max-w-2xl">
-          <h2 className="text-sm font-bold text-slate-900">
-            Ringkasan Spasial 15 Kecamatan &amp; Memo Kebijakan Pimpinan
-          </h2>
-          <p className="text-xs text-slate-600 leading-relaxed">
-            Menyatukan hasil verval DTSEN, surveilans stunting dan DBD Dinkes, drainase PU, serta beban TPS DLH untuk rapat koordinasi pimpinan lintas-OPD.
+    <div className="space-y-4">
+      <section className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="space-y-0.5">
+          <h1 className="text-[22px] font-semibold tracking-tight text-zinc-950">
+            Peta Wilayah &amp; Memo Kebijakan
+          </h1>
+          <p className="text-xs text-zinc-600">
+            Sebaran 15 kecamatan Kota Makassar dari Dinas PU, DLH, Dinkes, Dinsos, dan Disdukcapil.
           </p>
         </div>
+
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           {pendingAgencies.length > 0 && (
             <button
               type="button"
               onClick={() => onConnectAgency(pendingAgencies[0].code)}
-              className="min-h-[44px] px-3.5 py-2 rounded-md bg-[#FFFBEB] hover:bg-amber-100 border border-amber-300 text-[#92400E] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+              className="h-9 px-3 rounded-lg bg-white hover:bg-zinc-50 border border-zinc-200 text-zinc-800 text-xs font-medium"
             >
               Sambungkan {pendingAgencies[0].short_name}
             </button>
@@ -182,10 +182,10 @@ export function MapPolicyTab({
             type="button"
             onClick={handleGenerateBriefing}
             disabled={loadingBriefing}
-            className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-md bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#1E3A8A] text-white text-xs font-bold transition-colors disabled:opacity-50"
+            className="h-9 inline-flex items-center gap-1.5 px-3.5 rounded-lg bg-[#18181B] hover:bg-[#27272A] text-white text-xs font-medium transition-colors disabled:opacity-50"
           >
-            <FileText aria-hidden="true" className="w-4 h-4" />
-            <span>{loadingBriefing ? 'Menyusun Memo Kebijakan...' : 'Buat Memo Kebijakan AI'}</span>
+            <FileText aria-hidden="true" className="w-3.5 h-3.5" />
+            <span>{loadingBriefing ? 'Menyusun Memo...' : 'Buat Memo Kebijakan AI'}</span>
           </button>
         </div>
       </section>
@@ -193,7 +193,7 @@ export function MapPolicyTab({
       {briefingError && (
         <div
           role="alert"
-          className="px-4 py-3 rounded-md bg-[#FFE4E6] border border-rose-300 text-xs text-[#9F1239] flex flex-wrap items-center justify-between gap-2"
+          className="px-4 py-3 rounded-xl bg-[#FFF1F2] border border-rose-200 text-xs text-[#9F1239] flex flex-wrap items-center justify-between gap-2"
         >
           <span className="inline-flex items-center gap-2">
             <AlertCircle aria-hidden="true" className="w-4 h-4 shrink-0" />
@@ -202,26 +202,19 @@ export function MapPolicyTab({
           <button
             type="button"
             onClick={handleGenerateBriefing}
-            className="px-3 py-1.5 rounded-md bg-[#B91C1C] text-white font-semibold"
+            className="h-8 px-3 rounded-lg bg-[#BE123C] text-white font-medium"
           >
             Coba Lagi
           </button>
         </div>
       )}
 
-      {/* Generated Executive Memo Output */}
       {briefing && (
-        <section
-          aria-label="Hasil Memo Kebijakan AI"
-          className="rounded-lg bg-[#EFF6FF] border border-[#2563EB]/40 p-4 sm:p-5 space-y-3"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <section aria-label="Hasil Memo Kebijakan AI" className="sk-tray">
+          <div className="px-3 pt-1 pb-2 flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
-              <FileText aria-hidden="true" className="w-4 h-4 text-[#1D4ED8]" />
-              <h3 className="text-xs font-bold text-slate-900">
-                Memo Kebijakan Lintas-OPD Kota Makassar
-              </h3>
-              <span className="sk-tabular text-xs font-medium px-2 py-0.5 rounded bg-white text-[#1E40AF] border border-blue-200">
+              <h2 className="sk-mono-label text-zinc-900">MEMO KEBIJAKAN LINTAS-OPD</h2>
+              <span className="font-mono sk-tabular text-[11px] px-2 py-0.5 rounded-md bg-white border border-zinc-200 text-zinc-600">
                 {briefing.generated_by} ({briefing.latency_ms} ms)
               </span>
             </div>
@@ -232,213 +225,224 @@ export function MapPolicyTab({
                 setCopiedMemo(true);
                 setTimeout(() => setCopiedMemo(false), 1800);
               }}
-              className="min-h-[36px] px-3 py-1 rounded-md bg-white border border-blue-300 text-xs font-semibold text-[#1E40AF] hover:bg-blue-100 inline-flex items-center gap-1.5"
+              className="h-7 px-2.5 rounded-md bg-white border border-zinc-200 text-xs font-medium text-zinc-800 hover:bg-zinc-50 inline-flex items-center gap-1"
             >
               {copiedMemo ? (
-                <Check aria-hidden="true" className="w-3.5 h-3.5" />
+                <Check aria-hidden="true" className="w-3.5 h-3.5 text-[#059669]" />
               ) : (
                 <Copy aria-hidden="true" className="w-3.5 h-3.5" />
               )}
-              <span>{copiedMemo ? 'Disalin' : 'Salin Memo'}</span>
+              <span>{copiedMemo ? 'Disalin' : 'Salin'}</span>
             </button>
           </div>
-          <div className="text-xs text-slate-800 whitespace-pre-wrap leading-relaxed bg-white rounded-md p-4 border border-blue-200 max-h-[300px] overflow-y-auto">
+          <div className="sk-tray-inner p-4 text-xs text-zinc-800 whitespace-pre-wrap leading-relaxed max-h-[300px] overflow-y-auto">
             {briefing.briefing_markdown}
           </div>
         </section>
       )}
 
-      {/* Main 2-Column Layout: Map + Cross-OPD Insights & Search */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Left: Clean Makassar Map + Selected Kecamatan Breakdown */}
-        <section className="lg:col-span-7 sk-panel overflow-hidden flex flex-col">
-          <div className="px-4 sm:px-5 py-3.5 border-b border-[var(--sk-border-subtle)] flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <MapPin aria-hidden="true" className="w-4 h-4 text-[#2563EB]" />
-              <span>Peta Risiko &amp; Verval 15 Kecamatan</span>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+        <section aria-label="Peta spasial 15 kecamatan" className="lg:col-span-7 sk-tray flex flex-col">
+          <div className="px-3 pt-1 pb-2 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="sk-mono-label flex items-center gap-1.5">
+              <MapPin aria-hidden="true" className="w-3.5 h-3.5 text-[#0369A1]" />
+              <span>PETA RISIKO 15 KECAMATAN</span>
             </h2>
-            <div className="flex items-center gap-3 text-xs text-slate-700">
+            <div className="flex items-center gap-3 text-[11px] text-zinc-600">
               <span className="inline-flex items-center gap-1.5">
-                <span aria-hidden="true" className="w-2.5 h-2.5 rounded-full bg-[#B91C1C]" /> Kritis
+                <span aria-hidden="true" className="w-2 h-2 rounded-full bg-[#BE123C]" /> Kritis
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span aria-hidden="true" className="w-2.5 h-2.5 rounded-full bg-[#C2410C]" /> Tinggi
+                <span aria-hidden="true" className="w-2 h-2 rounded-full bg-[#D97706]" /> Tinggi
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span aria-hidden="true" className="w-2.5 h-2.5 rounded-full bg-[#1D4ED8]" /> Sedang
+                <span aria-hidden="true" className="w-2 h-2 rounded-full bg-[#0369A1]" /> Sedang
               </span>
             </div>
           </div>
 
-          <div ref={mapElRef} className="w-full h-[360px] sm:h-[380px]" aria-label="Peta interaktif 15 kecamatan Kota Makassar" />
+          <div className="sk-tray-inner overflow-hidden flex-1 flex flex-col">
+            <div
+              ref={mapElRef}
+              className="w-full h-[360px] sm:h-[380px]"
+              aria-label="Peta interaktif 15 kecamatan Kota Makassar"
+            />
 
-          {selectedKec && (
-            <div className="p-4 bg-[var(--sk-surface-muted)] border-t border-[var(--sk-border)] space-y-2.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="font-bold text-sm text-slate-900">
-                    Kec. {selectedKec.kecamatan_name}
-                  </h3>
-                  <span className="text-xs text-slate-600">
-                    ({selectedKec.connected_opds.length > 0 ? selectedKec.connected_opds.join(', ') : 'Belum ada OPD tersambung'})
+            {selectedKec && (
+              <div className="p-4 bg-[#FAFAFB] border-t border-zinc-200/80 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="font-semibold text-sm text-zinc-950">
+                      Kec. {selectedKec.kecamatan_name}
+                    </h3>
+                    <span className="text-xs text-zinc-600">
+                      (
+                      {selectedKec.connected_opds.length > 0
+                        ? selectedKec.connected_opds.join(', ')
+                        : 'Belum ada OPD tersambung'}
+                      )
+                    </span>
+                  </div>
+                  <span
+                    className="font-mono sk-tabular text-[11px] font-medium px-2.5 py-0.5 rounded-full text-white"
+                    style={{ backgroundColor: RISK_COLOR[selectedKec.risk_level] || '#52525B' }}
+                  >
+                    {selectedKec.risk_level === 'BELUM'
+                      ? 'Belum ada data'
+                      : `Risiko ${selectedKec.compound_risk_score} (${selectedKec.risk_level})`}
                   </span>
                 </div>
-                <span
-                  className="sk-tabular text-xs font-bold px-2.5 py-0.5 rounded text-white"
-                  style={{ backgroundColor: RISK_COLOR[selectedKec.risk_level] || '#475569' }}
-                >
-                  {selectedKec.risk_level === 'BELUM'
-                    ? 'Belum ada data'
-                    : `Risiko ${selectedKec.compound_risk_score} (${selectedKec.risk_level})`}
-                </span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700">
-                <div className="bg-white rounded-md p-2.5 border border-[var(--sk-border)]">
-                  <strong className="text-slate-900 block mb-0.5">Dinas PU:</strong>
-                  {selectedKec.summaries.PU}
-                </div>
-                <div className="bg-white rounded-md p-2.5 border border-[var(--sk-border)]">
-                  <strong className="text-slate-900 block mb-0.5">DLH:</strong>
-                  {selectedKec.summaries.DLH}
-                </div>
-                <div className="bg-white rounded-md p-2.5 border border-[var(--sk-border)]">
-                  <strong className="text-slate-900 block mb-0.5">Dinas Kesehatan:</strong>
-                  {selectedKec.summaries.DINKES}
-                </div>
-                <div className="bg-white rounded-md p-2.5 border border-[var(--sk-border)]">
-                  <strong className="text-slate-900 block mb-0.5">Dinsos / Disdukcapil:</strong>
-                  {selectedKec.summaries.SOCIAL}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-zinc-700">
+                  <div className="bg-white rounded-lg p-2.5 border border-zinc-200/80">
+                    <strong className="text-zinc-950 block mb-0.5">Dinas PU</strong>
+                    {selectedKec.summaries.PU}
+                  </div>
+                  <div className="bg-white rounded-lg p-2.5 border border-zinc-200/80">
+                    <strong className="text-zinc-950 block mb-0.5">DLH</strong>
+                    {selectedKec.summaries.DLH}
+                  </div>
+                  <div className="bg-white rounded-lg p-2.5 border border-zinc-200/80">
+                    <strong className="text-zinc-950 block mb-0.5">Dinas Kesehatan</strong>
+                    {selectedKec.summaries.DINKES}
+                  </div>
+                  <div className="bg-white rounded-lg p-2.5 border border-zinc-200/80">
+                    <strong className="text-zinc-950 block mb-0.5">Dinsos / Disdukcapil</strong>
+                    {selectedKec.summaries.SOCIAL}
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </section>
 
-        {/* Right: Semantic Search + Top Cross-OPD Priority Zones */}
-        <div className="lg:col-span-5 flex flex-col gap-5">
-          {/* Cross-OPD AI Search */}
-          <section className="sk-panel p-4 sm:p-5 space-y-3">
-            <h2 className="text-sm font-bold text-slate-900">Pencarian Semantik Lintas-OPD</h2>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                runSearch(query);
-              }}
-              className="flex gap-2"
-            >
-              <div className="relative flex-1">
-                <label htmlFor="map-semantic-search" className="sr-only">
-                  Kata kunci pencarian lintas OPD Kota Makassar
-                </label>
-                <Search
-                  aria-hidden="true"
-                  className="w-4 h-4 text-slate-600 absolute left-3 top-1/2 -translate-y-1/2"
-                />
-                <input
-                  id="map-semantic-search"
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Contoh: wilayah rawan banjir, stunting, DBD..."
-                  className="w-full min-h-[42px] pl-9 pr-3 py-2 rounded-md border border-[var(--sk-border)] text-xs text-slate-900 placeholder:text-slate-600 bg-white"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={searching}
-                className="min-h-[42px] px-4 py-2 rounded-md bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold disabled:opacity-50"
-              >
-                {searching ? 'Mencari...' : 'Cari'}
-              </button>
-            </form>
-
-            <div className="flex flex-wrap gap-1.5">
-              {[
-                'Kecamatan rawan drainase, sampah, dan DBD',
-                'Konflik bansos DTSEN Dinsos dan Disdukcapil',
-              ].map((q) => (
-                <button
-                  key={q}
-                  type="button"
-                  onClick={() => runSearch(q)}
-                  className="min-h-[34px] text-xs px-2.5 py-1 rounded-md bg-slate-100 hover:bg-[#EFF6FF] text-slate-700 hover:text-[#1E40AF] transition-colors"
-                >
-                  {q}
-                </button>
-              ))}
+        <div className="lg:col-span-5 flex flex-col gap-3.5">
+          <section aria-label="Pencarian semantik lintas OPD" className="sk-tray">
+            <div className="px-3 pt-1 pb-2">
+              <h2 className="sk-mono-label">PENCARIAN SEMANTIK LINTAS-OPD</h2>
             </div>
 
-            {searchError && (
-              <div role="alert" className="text-xs text-[#9F1239] bg-[#FFE4E6] px-3 py-2 rounded-md">
-                {searchError}
-              </div>
-            )}
+            <div className="sk-tray-inner p-4 space-y-3">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  runSearch(query);
+                }}
+                className="flex gap-2"
+              >
+                <div className="relative flex-1">
+                  <label htmlFor="map-semantic-search" className="sr-only">
+                    Kata kunci pencarian lintas OPD Kota Makassar
+                  </label>
+                  <Search
+                    aria-hidden="true"
+                    className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2"
+                  />
+                  <input
+                    id="map-semantic-search"
+                    type="search"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Contoh: wilayah rawan banjir, stunting, DBD..."
+                    className="w-full h-9 pl-8 pr-3 rounded-lg border border-zinc-200 text-xs text-zinc-900 placeholder:text-zinc-500 bg-white"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={searching}
+                  className="h-9 px-3.5 rounded-lg bg-[#18181B] hover:bg-[#27272A] text-white text-xs font-medium disabled:opacity-50"
+                >
+                  {searching ? 'Mencari...' : 'Cari'}
+                </button>
+              </form>
 
-            {searchResult && (
-              <div className="pt-2 border-t border-[var(--sk-border-subtle)] space-y-1.5">
-                {searchResult.results.length === 0 ? (
-                  <p className="text-xs text-slate-600 py-2">
-                    Tidak ditemukan kecocokan untuk kata kunci tersebut.
-                  </p>
-                ) : (
-                  searchResult.results.map((r) => {
-                    const meta = r.metadata as Record<string, string>;
-                    return (
-                      <button
-                        key={r.id}
-                        type="button"
-                        onClick={() => {
-                          if (meta.result_type === 'DATA_CONFLICT') {
-                            const target = currentUser.permissions.allowed_verval_views.includes('ALL')
-                              ? 'ALL'
-                              : currentUser.permissions.default_verval_view;
-                            onJump('verval', target);
-                          } else if (meta.kecamatan_code) {
-                            setSelectedCode(meta.kecamatan_code);
-                          }
-                        }}
-                        className="w-full min-h-[42px] text-left p-2.5 rounded-md bg-[var(--sk-surface-muted)] hover:bg-[#EFF6FF] border border-[var(--sk-border)] flex items-center justify-between gap-2 text-xs transition-colors"
-                      >
-                        <span className="font-medium text-slate-900 truncate">
-                          {meta.result_type === 'DATA_CONFLICT'
-                            ? `${meta.conflict_code}: ${meta.summary}`
-                            : `Kec. ${meta.kecamatan_name} (Risiko ${meta.compound_risk_score})`}
-                        </span>
-                        <span className="font-mono sk-tabular text-xs font-bold text-[#1D4ED8] shrink-0">
-                          {Math.round(r.score * 100)}%
-                        </span>
-                      </button>
-                    );
-                  })
-                )}
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  'Kecamatan rawan drainase, sampah, dan DBD',
+                  'Konflik bansos DTSEN Dinsos dan Disdukcapil',
+                ].map((q) => (
+                  <button
+                    key={q}
+                    type="button"
+                    onClick={() => runSearch(q)}
+                    className="min-h-[30px] text-[11px] px-2.5 py-1 rounded-md bg-[#F6F6F7] border border-zinc-200/80 hover:bg-zinc-100 text-zinc-700 transition-colors"
+                  >
+                    {q}
+                  </button>
+                ))}
               </div>
-            )}
+
+              {searchError && (
+                <div role="alert" className="text-xs text-[#9F1239] bg-[#FFF1F2] px-3 py-2 rounded-lg">
+                  {searchError}
+                </div>
+              )}
+
+              {searchResult && (
+                <div className="pt-2 border-t border-zinc-100 space-y-1.5">
+                  {searchResult.results.length === 0 ? (
+                    <p className="text-xs text-zinc-600 py-2">
+                      Tidak ditemukan kecocokan untuk kata kunci tersebut.
+                    </p>
+                  ) : (
+                    searchResult.results.map((r) => {
+                      const meta = r.metadata as Record<string, string>;
+                      return (
+                        <button
+                          key={r.id}
+                          type="button"
+                          onClick={() => {
+                            if (meta.result_type === 'DATA_CONFLICT') {
+                              const target = currentUser.permissions.allowed_verval_views.includes(
+                                'ALL'
+                              )
+                                ? 'ALL'
+                                : currentUser.permissions.default_verval_view;
+                              onJump('verval', target);
+                            } else if (meta.kecamatan_code) {
+                              setSelectedCode(meta.kecamatan_code);
+                            }
+                          }}
+                          className="w-full min-h-[38px] text-left p-2.5 rounded-lg bg-[#FAFAFB] hover:bg-[#F0F9FF] border border-zinc-200/80 flex items-center justify-between gap-2 text-xs transition-colors"
+                        >
+                          <span className="font-medium text-zinc-900 truncate">
+                            {meta.result_type === 'DATA_CONFLICT'
+                              ? `${meta.conflict_code}: ${meta.summary}`
+                              : `Kec. ${meta.kecamatan_name} (Risiko ${meta.compound_risk_score})`}
+                          </span>
+                          <span className="font-mono sk-tabular text-xs font-semibold text-[#0369A1] shrink-0">
+                            {Math.round(r.score * 100)}%
+                          </span>
+                        </button>
+                      );
+                    })
+                  )}
+                </div>
+              )}
+            </div>
           </section>
 
-          {/* Top 3 Priority Cross-OPD Zones */}
-          <section className="sk-panel p-4 sm:p-5 flex-1 space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-bold text-slate-900">
-                Zona Prioritas Intervensi Lintas-OPD
-              </h2>
+          <section aria-label="Zona prioritas intervensi lintas OPD" className="sk-tray flex-1 flex flex-col">
+            <div className="px-3 pt-1 pb-2 flex items-center justify-between gap-2">
+              <h2 className="sk-mono-label">ZONA PRIORITAS INTERVENSI</h2>
               <button
                 type="button"
                 onClick={() => onJump('verval', currentUser.permissions.default_verval_view)}
-                className="min-h-[34px] px-2.5 py-1 rounded-md text-xs font-semibold text-[#1D4ED8] hover:bg-[#EFF6FF]"
+                className="text-xs font-medium text-[#0369A1] hover:underline"
               >
-                Buka Tabel Verval
+                Buka Tabel
               </button>
             </div>
-            <div className="space-y-2.5">
+
+            <div className="sk-tray-inner p-4 flex-1 space-y-2.5">
               {dashboard.budget_vs_field_gaps.length === 0 ? (
-                <div className="p-5 rounded-md border border-dashed border-[var(--sk-border)] bg-[var(--sk-surface-muted)] text-center space-y-2.5">
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    Belum ada zona prioritas lintas-OPD karena data Dinas PU, DLH, Dinkes, atau Dinsos belum tersambung.
+                <div className="p-6 rounded-xl border border-dashed border-zinc-200 bg-[#FAFAFB] text-center space-y-2.5">
+                  <p className="text-xs text-zinc-600 leading-relaxed">
+                    Belum ada zona prioritas karena data Dinas PU, DLH, Dinkes, atau Dinsos belum tersambung.
                   </p>
                   <button
                     type="button"
                     onClick={() => onJump('connector')}
-                    className="min-h-[38px] px-3.5 py-1.5 rounded-md bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold"
+                    className="h-8 px-3.5 rounded-lg bg-[#18181B] hover:bg-[#27272A] text-white text-xs font-medium"
                   >
                     Sambungkan Data OPD
                   </button>
@@ -452,31 +456,34 @@ export function MapPolicyTab({
                       type="button"
                       aria-pressed={isActive}
                       onClick={() => setSelectedCode(gap.kecamatan_code)}
-                      className={`w-full text-left p-3.5 rounded-md border transition-colors ${
+                      className={`w-full text-left p-3.5 rounded-xl border transition-colors ${
                         isActive
-                          ? 'bg-[#EFF6FF] border-[#2563EB]'
-                          : 'bg-[var(--sk-surface-muted)] border-[var(--sk-border)] hover:border-[#2563EB]/60'
+                          ? 'bg-[#F0F9FF] border-[#7DD3FC]'
+                          : 'bg-[#FAFAFB] border-zinc-200/80 hover:border-zinc-300'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-bold text-slate-900">
+                        <span className="text-sm font-semibold text-zinc-950">
                           Kec. {gap.kecamatan_name}
                         </span>
                         <span
-                          className="sk-tabular text-[11px] font-bold px-2 py-0.5 rounded text-white"
-                          style={{ backgroundColor: RISK_COLOR[gap.risk_level] || '#B91C1C' }}
+                          className="font-mono sk-tabular text-[11px] font-medium px-2 py-0.5 rounded-full text-white"
+                          style={{ backgroundColor: RISK_COLOR[gap.risk_level] || '#BE123C' }}
                         >
                           Skor {gap.gap_priority_score}
                         </span>
                       </div>
-                      <p className="text-xs text-slate-700 mt-1 leading-relaxed">
-                        {gap.linked_budget_issues.map((i) => i.detail).slice(0, 2).join(' ')}
+                      <p className="text-xs text-zinc-600 mt-1 leading-relaxed">
+                        {gap.linked_budget_issues
+                          .map((i) => i.detail)
+                          .slice(0, 2)
+                          .join(' ')}
                       </p>
                       <div className="mt-2 flex flex-wrap gap-1.5">
                         {gap.linked_budget_issues.map((i) => (
                           <span
                             key={i.agency}
-                            className="text-[11px] font-semibold px-2 py-0.5 rounded bg-white border border-blue-200 text-[#1E40AF]"
+                            className="font-mono text-[10px] font-medium px-2 py-0.5 rounded-md bg-white border border-zinc-200 text-zinc-700"
                           >
                             {i.agency}
                           </span>

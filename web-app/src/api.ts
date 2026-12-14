@@ -23,8 +23,93 @@ import type {
 } from './types';
 
 const AUTH_TOKEN_KEY = 'satukota_auth_token';
+const BACKEND_URL_KEY = 'satukota_backend_url';
 
 let unauthorizedHandler: (() => void) | null = null;
+
+function normalizeBaseUrl(raw: string): string {
+  const cleaned = raw.trim().replace(/\/+$/, '');
+  if (!cleaned) return '';
+  if (/^https?:\/\//i.test(cleaned)) {
+    return cleaned;
+  }
+  return `https://${cleaned}`;
+}
+
+// Capture ?api=https://xxxx.trycloudflare.com once on page load for 1-click Colab demo linking
+function bootstrapBackendUrlFromQuery(): void {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const paramUrl = params.get('api') || params.get('backend');
+    if (paramUrl !== null) {
+      const normalized = normalizeBaseUrl(paramUrl);
+      if (normalized) {
+        window.localStorage.setItem(BACKEND_URL_KEY, normalized);
+      } else {
+        window.localStorage.removeItem(BACKEND_URL_KEY);
+      }
+      params.delete('api');
+      params.delete('backend');
+      const remaining = params.toString();
+      const nextUrl = `${window.location.pathname}${remaining ? `?${remaining}` : ''}${window.location.hash}`;
+      window.history.replaceState({}, '', nextUrl);
+    }
+  } catch {
+    // Abaikan jika browser membatasi akses URL/storage
+  }
+}
+
+if (typeof window !== 'undefined') {
+  bootstrapBackendUrlFromQuery();
+}
+
+export function getApiBaseUrl(): string {
+  try {
+    const saved = window.localStorage.getItem(BACKEND_URL_KEY);
+    if (saved && saved.trim()) {
+      return normalizeBaseUrl(saved);
+    }
+  } catch {
+    // Lanjut ke fallback env
+  }
+  const envUrl = (import.meta.env.VITE_API_BASE_URL as string | undefined) || '';
+  return normalizeBaseUrl(envUrl);
+}
+
+export function setApiBaseUrl(rawUrl: string): string {
+  const normalized = normalizeBaseUrl(rawUrl);
+  try {
+    if (normalized) {
+      window.localStorage.setItem(BACKEND_URL_KEY, normalized);
+    } else {
+      window.localStorage.removeItem(BACKEND_URL_KEY);
+    }
+  } catch {
+    // Abaikan jika browser membatasi storage
+  }
+  return normalized;
+}
+
+export function buildApiUrl(path: string): string {
+  const base = getApiBaseUrl();
+  return base ? `${base}${path}` : path;
+}
+
+export function buildWsUrl(path: string): string {
+  const base = getApiBaseUrl();
+  if (base) {
+    const wsBase = base.replace(/^https:/i, 'wss:').replace(/^http:/i, 'ws:');
+    return `${wsBase}${path}`;
+  }
+  const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  return `${proto}//${window.location.host}${path}`;
+}
+
+export function isLocalHostOrigin(): boolean {
+  if (typeof window === 'undefined') return true;
+  const host = window.location.hostname;
+  return host === 'localhost' || host === '127.0.0.1' || host === '::1';
+}
 
 export function getAuthToken(): string | null {
   try {
@@ -69,7 +154,7 @@ async function parseErrorMessage(res: Response): Promise<string> {
 }
 
 async function request<T>(
-  url: string,
+  path: string,
   options?: RequestInit,
   opts?: { skipAuth?: boolean; suppressUnauthorizedCallback?: boolean }
 ): Promise<T> {
@@ -84,7 +169,7 @@ async function request<T>(
     }
   }
 
-  const res = await fetch(url, {
+  const res = await fetch(buildApiUrl(path), {
     ...options,
     headers,
   });
@@ -101,7 +186,28 @@ async function request<T>(
   return res.json() as Promise<T>;
 }
 
+export interface HealthCheckResponse {
+  status: string;
+  service: string;
+  ai?: AIStatus;
+}
+
 export const api = {
+  checkHealth: async (overrideBaseUrl?: string): Promise<HealthCheckResponse> => {
+    const base =
+      overrideBaseUrl !== undefined ? normalizeBaseUrl(overrideBaseUrl) : getApiBaseUrl();
+    const target = base ? `${base}/api/health` : '/api/health';
+    const res = await fetch(target);
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    const contentType = res.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) {
+      throw new Error('Server tidak mengembalikan JSON API yang valid.');
+    }
+    return res.json() as Promise<HealthCheckResponse>;
+  },
+
   getDemoAccounts: () =>
     request<DemoAccountOption[]>('/api/auth/demo-accounts', undefined, { skipAuth: true }),
   login: (username: string, password: string) =>
@@ -148,7 +254,9 @@ export const api = {
     const token = getAuthToken();
     const headers = new Headers();
     if (token) headers.set('Authorization', `Bearer ${token}`);
-    const res = await fetch(`/api/samples/${encodeURIComponent(agencyCode)}/download`, { headers });
+    const res = await fetch(buildApiUrl(`/api/samples/${encodeURIComponent(agencyCode)}/download`), {
+      headers,
+    });
     if (res.status === 401) {
       clearAuthToken();
       unauthorizedHandler?.();

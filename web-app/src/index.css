@@ -2,42 +2,50 @@
 @import "leaflet/dist/leaflet.css";
 
 :root {
-  /* Merek Inti (2 core + 1 accent) */
-  --sk-brand-blue: #2563eb;
-  --sk-brand-navy: #1e3a8a;
-  --sk-brand-gold: #facc15;
-
-  /* Permukaan & Tinta Netral */
-  --sk-canvas: #f4f6fa;
+  /* Permukaan Bersih Netral (Referensi Putih Murni + Abu Sangat Halus) */
+  --sk-canvas: #ffffff;
+  --sk-sidebar: #f7f7f8;
+  --sk-tray: #f6f6f7;
   --sk-surface: #ffffff;
-  --sk-surface-muted: #f8fafc;
-  --sk-border: #d8e0ec;
-  --sk-border-subtle: #e5ebf3;
-  --sk-ink-primary: #0f172a;
-  --sk-ink-body: #334155;
-  --sk-ink-muted: #475569;
+  --sk-surface-muted: #fafafa;
+  --sk-border: #e4e4e7;
+  --sk-border-subtle: #ededf0;
 
-  /* Status Semantik (WCAG AA >= 5.0:1) */
+  /* Tinta Netral (Kontras WCAG AA >= 6.9:1) */
+  --sk-ink-primary: #111827;
+  --sk-ink-body: #3f3f46;
+  --sk-ink-muted: #52525b;
+
+  /* Aksi Utama Gelap Netral + 1 Aksen Sky Blue Halus */
+  --sk-action-dark: #18181b;
+  --sk-action-dark-hover: #27272a;
+  --sk-sky-accent: #0ea5e9;
+  --sk-sky-primary: #0369a1;
+  --sk-sky-deep: #0c4a6e;
+  --sk-sky-active-bg: #f0f9ff;
+  --sk-sky-soft: #f0f9ff;
+  --sk-sky-border: #bae6fd;
+
+  /* Status Semantik Lembut (WCAG AA >= 5.5:1) */
   --sk-status-danger-fg: #9f1239;
-  --sk-status-danger-bg: #ffe4e6;
-  --sk-status-danger-solid: #b91c1c;
+  --sk-status-danger-bg: #fff1f2;
+  --sk-status-danger-solid: #be123c;
   --sk-status-warn-fg: #92400e;
-  --sk-status-warn-bg: #fef3c7;
-  --sk-status-warn-solid: #c2410c;
+  --sk-status-warn-bg: #fffbeb;
+  --sk-status-warn-solid: #d97706;
   --sk-status-ok-fg: #065f46;
   --sk-status-ok-bg: #ecfdf5;
-  --sk-status-ok-solid: #047857;
-  --sk-status-info-fg: #1e40af;
-  --sk-status-info-bg: #eff6ff;
+  --sk-status-ok-solid: #059669;
 
-  /* Skala Radius 3 Tingkat */
-  --sk-radius-panel: 8px;
-  --sk-radius-control: 6px;
-  --sk-radius-tag: 4px;
+  /* Radius Presisi */
+  --sk-radius-tray: 14px;
+  --sk-radius-panel: 10px;
+  --sk-radius-control: 8px;
 
-  /* Elevasi Terukur */
-  --sk-shadow-shell: 0 2px 10px rgba(15, 23, 42, 0.08);
-  --sk-shadow-overlay: 0 12px 28px rgba(15, 23, 42, 0.22);
+  /* Elevasi Sangat Halus */
+  --sk-shadow-card: 0 1px 2px rgba(9, 9, 11, 0.03);
+  --sk-shadow-active: 0 1px 3px rgba(9, 9, 11, 0.06);
+  --sk-shadow-overlay: 0 16px 36px rgba(9, 9, 11, 0.14);
 }
 
 @layer base {
@@ -88,7 +96,7 @@
   input:focus-visible,
   textarea:focus-visible,
   [tabindex]:focus-visible {
-    outline: 2px solid var(--sk-brand-navy);
+    outline: 2px solid var(--sk-sky-accent);
     outline-offset: 2px;
   }
 }
@@ -97,10 +105,35 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Soft double-layer neutral frame matching reference precision */
+.sk-tray {
+  background-color: var(--sk-tray);
+  border: 1px solid var(--sk-border-subtle);
+  border-radius: var(--sk-radius-tray);
+  padding: 5px;
+}
+
+.sk-tray-inner {
+  background-color: var(--sk-surface);
+  border: 1px solid var(--sk-border);
+  border-radius: var(--sk-radius-panel);
+  box-shadow: var(--sk-shadow-card);
+}
+
 .sk-panel {
   background-color: var(--sk-surface);
   border: 1px solid var(--sk-border);
   border-radius: var(--sk-radius-panel);
+  box-shadow: var(--sk-shadow-card);
+}
+
+.sk-mono-label {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sk-ink-muted);
 }
 
 .leaflet-container {

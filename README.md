@@ -13,10 +13,23 @@ SATUKOTA AI menghubungkan **5 OPD strategis Kota Makassar** (Disdukcapil, Dinas 
 
 - `backend/`: FastAPI Core Backend, SQLAlchemy 2.0 (SQLite WAL), Auth JWT + RBAC 2 peran, AI Hybrid Client (Colab Pro GPU + Fallback Lokal), UU PDP API Gateway, dan jembatan 10 MCP Tools.
 - `web-app/`: Aplikasi web React + TypeScript + Tailwind CSS (arah visual *Civic Ledger* di `DESIGN.md`).
-- `ai-service/`: Notebook Google Colab Pro (`satukota_ai_colab.ipynb`) dan server inferensi `BAAI/bge-m3` + `BAAI/bge-reranker-v2-m3` + LLM opsional.
+- `colab/`: Notebook all-in-one Google Colab (`satukota_backend_colab.ipynb`) untuk menjalankan Backend FastAPI + GPU AI Engine sekaligus lewat Cloudflare Tunnel.
+- `ai-service/`: Notebook AI standalone (`satukota_ai_colab.ipynb`) dan server inferensi `BAAI/bge-m3` + `BAAI/bge-reranker-v2-m3` + LLM opsional.
 - `mcp-server/`: Server MCP resmi (`satukota-makassar-mcp`) untuk klien AI eksternal.
 - `datasets/`: Dataset sintetis 5 OPD Kota Makassar (225 baris utama lintas 15 kecamatan) + file uji format/delimiter berbeda di `datasets/uji_coba/`.
-- `docs/`: Dokumen profil proyek (`SATUKOTA_AI_Makassar_Profil_Proyek.pdf`), diskusi produk, dan panduan demo.
+- `docs/`: Dokumen profil proyek (`SATUKOTA_AI_Makassar_Profil_Proyek.pdf`), referensi berita Desil DTSEN (`Referensi_Berita_Desil_DTSEN_Makassar.pdf` & `.md`), diskusi produk, dan panduan demo.
+
+---
+
+## Deploy Demo: Frontend di Vercel + Backend & AI di Google Colab (1 Repo)
+
+1. **Deploy Frontend di Vercel:**
+   - Hubungkan repo ini ke Vercel. Root `vercel.json` sudah dikonfigurasi untuk membangun frontend Vite di `web-app/`.
+   - Di **Settings -> Build & Development Settings**, pastikan **Framework Preset** adalah **`Vite`** (bukan `Next.js`), lalu klik **Redeploy**.
+2. **Jalankan Backend + AI GPU di Google Colab:**
+   - Buka `colab/satukota_backend_colab.ipynb` di Google Colab (aktifkan GPU A100/L4 jika ingin memakai model GPU penuh, atau CPU untuk mode cepat).
+   - Klik **Runtime -> Run all** (`Ctrl+F9`). Sel terakhir akan mencetak URL backend `https://xxxx.trycloudflare.com` sekaligus tautan 1-klik `https://<domain-vercel>/?api=https://xxxx.trycloudflare.com`.
+   - Anda juga bisa menempel URL Colab tersebut langsung lewat tombol **URL Server Backend** pada halaman Login Vercel tanpa perlu deploy ulang.
 
 ---
 
@@ -67,3 +80,4 @@ Sandi bawaan seluruh akun demo: `makassar2026` (disimpan dalam hash `PBKDF2-SHA2
 ## Catatan Etika & UU PDP
 
 Seluruh NIK, nama warga, dan nomor dokumen pada folder `datasets/` adalah **100% data sintetis** untuk keperluan demonstrasi dan pengujian kepatuhan **UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP)**.
+

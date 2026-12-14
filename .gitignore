@@ -21,3 +21,5 @@ backend/data/.jwt_secret
 .DS_Store
 *.swp
 *.swo
+.~lock.*#
+

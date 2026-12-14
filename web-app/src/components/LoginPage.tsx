@@ -1,15 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { AlertCircle, CheckCircle2, Eye, EyeOff, Server, ShieldCheck } from 'lucide-react';
 import {
-  AlertCircle,
-  Building2,
-  Eye,
-  EyeOff,
-  KeyRound,
-  LogIn,
-  ShieldCheck,
-  UserCheck,
-} from 'lucide-react';
-import { api, setAuthToken } from '../api';
+  api,
+  getApiBaseUrl,
+  isLocalHostOrigin,
+  setApiBaseUrl,
+  setAuthToken,
+} from '../api';
 import type { AuthUser, DemoAccountOption } from '../types';
 
 interface LoginPageProps {
@@ -17,24 +14,119 @@ interface LoginPageProps {
 }
 
 const DEMO_DEFAULT_PASS = 'makassar2026';
+const REMEMBER_USER_KEY = 'satukota_remembered_username';
+
+const OPD_SHORT_LABELS: Record<string, string> = {
+  DISDUKCAPIL: 'Disdukcapil',
+  DINSOS: 'Dinas Sosial',
+  DINKES: 'Dinas Kesehatan',
+  PU: 'Dinas PU',
+  DLH: 'DLH',
+};
 
 export function LoginPage({ onLoginSuccess }: LoginPageProps) {
-  const [username, setUsername] = useState('');
+  const [username, setUsername] = useState(() => {
+    try {
+      return window.localStorage.getItem(REMEMBER_USER_KEY) || '';
+    } catch {
+      return '';
+    }
+  });
+  const [rememberMe, setRememberMe] = useState(() => {
+    try {
+      return Boolean(window.localStorage.getItem(REMEMBER_USER_KEY));
+    } catch {
+      return false;
+    }
+  });
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [quickBusy, setQuickBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [demoAccounts, setDemoAccounts] = useState<DemoAccountOption[]>([]);
-  const [loadingAccounts, setLoadingAccounts] = useState(true);
+
+  // Dynamic Backend URL support (for Vercel frontend -> Google Colab backend tunnel)
+  const [backendUrlInput, setBackendUrlInput] = useState(() => getApiBaseUrl());
+  const [showBackendConfig, setShowBackendConfig] = useState(false);
+  const [checkingBackend, setCheckingBackend] = useState(false);
+  const [backendNotice, setBackendNotice] = useState<{
+    ok: boolean;
+    message: string;
+  } | null>(null);
+
+  const loadDemoAccounts = useCallback(async () => {
+    try {
+      const list = await api.getDemoAccounts();
+      setDemoAccounts(list);
+      const currentBase = getApiBaseUrl();
+      if (currentBase) {
+        setBackendNotice({
+          ok: true,
+          message: `Terhubung ke backend: ${currentBase}`,
+        });
+      }
+    } catch {
+      setDemoAccounts([]);
+      if (!isLocalHostOrigin()) {
+        setShowBackendConfig(true);
+        setBackendNotice({
+          ok: false,
+          message:
+            'Backend Colab belum tersambung. Tempel URL https://xxxx.trycloudflare.com dari notebook Colab di bawah ini.',
+        });
+      }
+    }
+  }, []);
 
   useEffect(() => {
-    api
-      .getDemoAccounts()
-      .then((list) => setDemoAccounts(list))
-      .catch(() => setDemoAccounts([]))
-      .finally(() => setLoadingAccounts(false));
-  }, []);
+    loadDemoAccounts();
+  }, [loadDemoAccounts]);
+
+  const handleConnectBackend = async (rawUrl: string) => {
+    setCheckingBackend(true);
+    setError(null);
+    setBackendNotice(null);
+    try {
+      const normalized = setApiBaseUrl(rawUrl);
+      setBackendUrlInput(normalized);
+      const health = await api.checkHealth(normalized);
+      if (health.status !== 'ok') {
+        throw new Error('Status backend tidak normal.');
+      }
+      const modeText =
+        health.ai?.mode === 'COLAB_REMOTE'
+          ? `Colab GPU (${health.ai.gpu_name || 'aktif'})`
+          : 'Lokal';
+      setBackendNotice({
+        ok: true,
+        message: `Backend terhubung (${modeText}). Siap masuk.`,
+      });
+      await loadDemoAccounts();
+    } catch (err) {
+      setBackendNotice({
+        ok: false,
+        message:
+          err instanceof Error
+            ? `Gagal terhubung ke backend (${err.message}). Pastikan cell Colab sedang berjalan.`
+            : 'Gagal terhubung ke backend Colab.',
+      });
+    } finally {
+      setCheckingBackend(false);
+    }
+  };
+
+  const persistRemembered = (cleanUser: string, shouldRemember: boolean) => {
+    try {
+      if (shouldRemember && cleanUser) {
+        window.localStorage.setItem(REMEMBER_USER_KEY, cleanUser);
+      } else {
+        window.localStorage.removeItem(REMEMBER_USER_KEY);
+      }
+    } catch {
+      // Abaikan jika penyimpanan browser dibatasi
+    }
+  };
 
   const executeLogin = async (u: string, p: string, quickKey?: string) => {
     const cleanUser = u.trim();
@@ -48,6 +140,7 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
 
     try {
       const res = await api.login(cleanUser, p);
+      persistRemembered(cleanUser, rememberMe);
       setAuthToken(res.access_token);
       onLoginSuccess(res.user);
     } catch (err) {
@@ -56,6 +149,9 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
           ? err.message
           : 'Gagal masuk ke SATUKOTA AI. Pastikan server backend aktif.'
       );
+      if (!isLocalHostOrigin()) {
+        setShowBackendConfig(true);
+      }
     } finally {
       setSubmitting(false);
       setQuickBusy(null);
@@ -66,241 +162,275 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
   const opdAccounts = demoAccounts.filter((a) => a.role === 'OPD_OPERATOR');
 
   return (
-    <div className="min-h-screen bg-[var(--sk-canvas)] text-[var(--sk-ink-primary)] flex flex-col">
-      {/* Makassar Civic Header Bar */}
-      <header className="bg-[#2563EB] text-white border-b-4 border-[#FACC15] px-4 sm:px-8 py-4">
-        <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div className="font-extrabold text-lg tracking-wide leading-tight">SATUKOTA AI</div>
-            <div className="text-xs text-[#EFF6FF]">
-              Satu Data, Satu Kota Makassar: Jembatan Verifikasi Silang Lintas-OPD
-            </div>
-          </div>
-          <div className="text-xs font-semibold px-3 py-1.5 rounded bg-[#1E3A8A] text-[#FACC15]">
-            Autentikasi SPBE &amp; UU PDP
-          </div>
+    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-white text-zinc-900">
+      {/* Left Half: Clean Neutral Alabaster Panel with Thin Sky Blue Accent */}
+      <aside className="bg-[#F7F7F8] text-zinc-900 border-b lg:border-b-0 lg:border-r border-zinc-200/80 px-6 py-8 sm:px-12 sm:py-10 lg:px-14 lg:py-12 flex flex-col justify-between gap-10">
+        <div className="flex items-center gap-2.5">
+          <span
+            aria-hidden="true"
+            className="w-7 h-7 rounded-lg bg-[#18181B] text-white font-mono text-[11px] font-semibold inline-flex items-center justify-center relative"
+          >
+            <span>SK</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-[#38BDF8] absolute top-1 right-1" />
+          </span>
+          <span className="font-bold text-base tracking-tight text-zinc-950">SATUKOTA AI</span>
         </div>
-      </header>
 
-      <main className="flex-1 flex items-center justify-center p-4 sm:p-8">
-        <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          {/* Left: Official Login Form */}
-          <section
-            aria-label="Formulir masuk akun SATUKOTA AI"
-            className="lg:col-span-6 sk-panel p-6 sm:p-8 flex flex-col justify-between gap-6"
+        <div className="max-w-md my-auto py-4 lg:py-0">
+          <div className="w-8 h-[3px] rounded-full bg-[#0EA5E9] mb-5" aria-hidden="true" />
+          <h2 className="text-2xl sm:text-3xl lg:text-[34px] font-semibold leading-tight tracking-tight text-zinc-950">
+            Verifikasi data lintas-OPD Kota Makassar dalam satu layar.
+          </h2>
+          <p className="mt-4 text-sm sm:text-[15px] text-zinc-600 leading-relaxed">
+            Masuk untuk menyelaraskan data antar-instansi, memeriksa hasil verval otomatis, dan menjaga kepatuhan privasi UU PDP.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-600">
+          <span>&copy; 2026 SATUKOTA AI &middot; Pemerintah Kota Makassar</span>
+          <span>Kepatuhan UU PDP &amp; SPBE</span>
+        </div>
+      </aside>
+
+      {/* Right Half: Centered Pure White Login Form */}
+      <main className="bg-white flex items-center justify-center px-6 py-10 sm:px-12">
+        <div className="w-full max-w-[392px]">
+          <div className="text-center">
+            <h1 className="text-2xl sm:text-[26px] font-semibold tracking-tight text-zinc-950">
+              Selamat Datang
+            </h1>
+            <p className="mt-1.5 text-xs sm:text-sm text-zinc-600">
+              Masukkan username dan kata sandi akun instansi Anda.
+            </p>
+          </div>
+
+          {error && (
+            <div
+              role="alert"
+              className="mt-6 p-3.5 rounded-lg bg-[#FFF1F2] border border-rose-200 text-xs text-[#9F1239] flex items-start gap-2"
+            >
+              <AlertCircle aria-hidden="true" className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              executeLogin(username, password);
+            }}
+            className="mt-7 space-y-4"
           >
-            <div className="space-y-5">
-              <div className="space-y-1.5">
-                <h1 className="text-xl font-extrabold text-slate-900">
-                  Masuk ke Portal Verifikasi OPD
-                </h1>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Hak akses data, unggahan CSV instansi, serta izin buka sensor NIK (UU PDP) disesuaikan otomatis dengan peran akun yang masuk.
-                </p>
-              </div>
+            <div className="space-y-1.5">
+              <label htmlFor="login-username" className="block text-xs font-medium text-zinc-800">
+                Username
+              </label>
+              <input
+                id="login-username"
+                type="text"
+                autoComplete="username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="walidata atau opd.dinsos"
+                className="w-full min-h-[42px] px-3.5 py-2 rounded-lg border border-zinc-200 bg-white text-sm text-zinc-950 placeholder:text-zinc-500 focus:border-[#0EA5E9] transition-colors"
+                required
+              />
+            </div>
 
-              {error && (
-                <div
-                  role="alert"
-                  className="p-3.5 rounded-md bg-[#FFE4E6] border border-rose-300 text-xs text-[#9F1239] flex items-start gap-2"
-                >
-                  <AlertCircle aria-hidden="true" className="w-4 h-4 shrink-0 mt-0.5" />
-                  <span>{error}</span>
-                </div>
-              )}
-
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  executeLogin(username, password);
-                }}
-                className="space-y-4"
-              >
-                <div className="space-y-1.5">
-                  <label htmlFor="login-username" className="block text-xs font-bold text-slate-800">
-                    Username Akun
-                  </label>
-                  <input
-                    id="login-username"
-                    type="text"
-                    autoComplete="username"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    placeholder="Contoh: walidata atau opd.dinsos"
-                    className="w-full min-h-[44px] px-3.5 py-2 rounded-md border border-[var(--sk-border)] bg-white text-sm text-slate-900 placeholder:text-slate-500"
-                    required
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label htmlFor="login-password" className="block text-xs font-bold text-slate-800">
-                    Kata Sandi
-                  </label>
-                  <div className="relative">
-                    <input
-                      id="login-password"
-                      type={showPassword ? 'text' : 'password'}
-                      autoComplete="current-password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Masukkan kata sandi akun"
-                      className="w-full min-h-[44px] pl-3.5 pr-11 py-2 rounded-md border border-[var(--sk-border)] bg-white text-sm text-slate-900 placeholder:text-slate-500"
-                      required
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((v) => !v)}
-                      aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-                      className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                    >
-                      {showPassword ? (
-                        <EyeOff aria-hidden="true" className="w-4 h-4" />
-                      ) : (
-                        <Eye aria-hidden="true" className="w-4 h-4" />
-                      )}
-                    </button>
-                  </div>
-                </div>
-
+            <div className="space-y-1.5">
+              <label htmlFor="login-password" className="block text-xs font-medium text-zinc-800">
+                Kata Sandi
+              </label>
+              <div className="relative">
+                <input
+                  id="login-password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Masukkan kata sandi"
+                  className="w-full min-h-[42px] pl-3.5 pr-11 py-2 rounded-lg border border-zinc-200 bg-white text-sm text-zinc-950 placeholder:text-zinc-500 focus:border-[#0EA5E9] transition-colors"
+                  required
+                />
                 <button
-                  type="submit"
-                  disabled={submitting || quickBusy !== null}
-                  className="w-full min-h-[44px] px-4 py-2.5 rounded-md bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#1E3A8A] text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded-md text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950"
                 >
-                  <LogIn aria-hidden="true" className="w-4 h-4" />
-                  <span>{submitting ? 'Memverifikasi Akun...' : 'Masuk'}</span>
+                  {showPassword ? (
+                    <EyeOff aria-hidden="true" className="w-4 h-4" />
+                  ) : (
+                    <Eye aria-hidden="true" className="w-4 h-4" />
+                  )}
                 </button>
-              </form>
+              </div>
             </div>
 
-            <div className="pt-4 border-t border-[var(--sk-border-subtle)] flex items-start gap-2.5 text-xs text-slate-600">
-              <KeyRound aria-hidden="true" className="w-4 h-4 text-[#1E3A8A] shrink-0 mt-0.5" />
-              <p className="leading-relaxed">
-                Seluruh aktivitas login, unggah data OPD, pembukaan sensor NIK, dan penyelesaian konflik dicatat otomatis pada Audit Trail SPBE.
-              </p>
+            <div className="flex items-center justify-between pt-0.5">
+              <label
+                htmlFor="login-remember"
+                className="inline-flex items-center gap-2 text-xs text-zinc-700 select-none"
+              >
+                <input
+                  id="login-remember"
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    setRememberMe(checked);
+                    if (!checked) persistRemembered('', false);
+                  }}
+                  className="w-4 h-4 rounded border-zinc-300 accent-[#18181B]"
+                />
+                <span>Ingat username saya</span>
+              </label>
+              <span className="text-xs text-zinc-600">Audit Trail Aktif</span>
             </div>
-          </section>
 
-          {/* Right: 1-Click Demo Role Switcher Panel */}
-          <section
-            aria-label="Akses cepat akun demo"
-            className="lg:col-span-6 sk-panel p-6 sm:p-7 flex flex-col justify-between gap-4 bg-[#F8FAFC]"
-          >
-            <div className="space-y-4">
-              <div className="space-y-1">
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-sm font-bold text-slate-900">
-                    Isi Cepat Akun Demo (2 Peran)
-                  </h2>
-                  <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-white border border-[var(--sk-border)] text-slate-700">
-                    Sandi: {DEMO_DEFAULT_PASS}
-                  </span>
-                </div>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Pilih salah satu akun di bawah untuk langsung masuk melalui autentikasi server dan menguji perbedaan hak akses Walidata vs Operator OPD.
-                </p>
+            <button
+              type="submit"
+              disabled={submitting || quickBusy !== null}
+              className="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#18181B] hover:bg-[#27272A] text-white text-sm font-medium transition-colors disabled:opacity-50"
+            >
+              {submitting ? 'Memverifikasi...' : 'Masuk'}
+            </button>
+          </form>
+
+          {demoAccounts.length > 0 && (
+            <div className="mt-7">
+              <div className="relative flex items-center justify-center">
+                <div className="w-full border-t border-zinc-200" />
+                <span className="bg-white px-3 font-mono text-[10px] font-medium tracking-wider text-zinc-600 uppercase whitespace-nowrap">
+                  Atau Masuk Cepat (Demo)
+                </span>
+                <div className="w-full border-t border-zinc-200" />
               </div>
 
-              {loadingAccounts ? (
-                <div role="status" className="py-10 text-center text-xs text-slate-600">
-                  Memuat daftar akun demo...
-                </div>
-              ) : demoAccounts.length === 0 ? (
-                <div className="p-4 rounded-md bg-white border border-[var(--sk-border)] text-xs text-slate-600">
-                  Daftar akun demo tidak dapat dimuat. Masukkan username secara manual (misalnya <code>walidata</code> atau <code>opd.dinsos</code>).
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  {/* Role 1: WALIDATA */}
-                  {walidataAccount && (
-                    <div className="space-y-1.5">
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-[#1E3A8A]">
-                        Peran 1: Walidata &amp; Koordinator (Akses Penuh)
-                      </div>
+              <div className="mt-4 space-y-2">
+                {walidataAccount && (
+                  <button
+                    type="button"
+                    disabled={submitting || quickBusy !== null}
+                    onClick={() => {
+                      setUsername(walidataAccount.username);
+                      setPassword(DEMO_DEFAULT_PASS);
+                      executeLogin(
+                        walidataAccount.username,
+                        DEMO_DEFAULT_PASS,
+                        walidataAccount.username
+                      );
+                    }}
+                    className="w-full min-h-[40px] px-3.5 py-2 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 hover:border-zinc-300 text-zinc-950 text-xs font-medium inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+                  >
+                    <ShieldCheck aria-hidden="true" className="w-4 h-4 text-[#0369A1]" />
+                    <span>
+                      {quickBusy === walidataAccount.username
+                        ? 'Masuk sebagai Walidata...'
+                        : 'Walidata (Diskominfo & Bappeda)'}
+                    </span>
+                  </button>
+                )}
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {opdAccounts.map((acc) => {
+                    const label =
+                      OPD_SHORT_LABELS[acc.agency_code || ''] || acc.agency_code || acc.username;
+                    return (
                       <button
+                        key={acc.username}
                         type="button"
                         disabled={submitting || quickBusy !== null}
                         onClick={() => {
-                          setUsername(walidataAccount.username);
+                          setUsername(acc.username);
                           setPassword(DEMO_DEFAULT_PASS);
-                          executeLogin(walidataAccount.username, DEMO_DEFAULT_PASS, walidataAccount.username);
+                          executeLogin(acc.username, DEMO_DEFAULT_PASS, acc.username);
                         }}
-                        className="w-full min-h-[56px] text-left p-3.5 rounded-md bg-[#1E3A8A] hover:bg-[#172554] active:bg-[#172554] text-white border-l-4 border-[#FACC15] transition-colors flex items-center justify-between gap-3 disabled:opacity-60"
+                        className="min-h-[38px] px-2.5 py-2 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 hover:border-zinc-300 text-zinc-800 text-xs font-medium transition-colors disabled:opacity-50 truncate"
                       >
-                        <div className="flex items-start gap-2.5 min-w-0">
-                          <ShieldCheck aria-hidden="true" className="w-5 h-5 text-[#FACC15] shrink-0 mt-0.5" />
-                          <div className="min-w-0">
-                            <div className="text-xs font-bold text-white flex flex-wrap items-center gap-2">
-                              <span>{walidataAccount.full_name}</span>
-                              <span className="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded bg-white/15 text-[#FACC15]">
-                                {walidataAccount.username}
-                              </span>
-                            </div>
-                            <div className="text-[11px] text-[#E0ECFF] mt-0.5">
-                              Akses 5 OPD, buka sensor NIK, kelola konflik, MCP &amp; Audit Trail
-                            </div>
-                          </div>
-                        </div>
-                        <span className="text-xs font-bold text-[#FACC15] shrink-0">
-                          {quickBusy === walidataAccount.username ? 'Masuk...' : 'Masuk'}
-                        </span>
+                        {quickBusy === acc.username ? 'Masuk...' : label}
                       </button>
-                    </div>
-                  )}
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
 
-                  {/* Role 2: 5 OPD Operators */}
-                  <div className="space-y-1.5">
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-slate-700">
-                      Peran 2: Operator Per OPD (Terisolasi per Instansi)
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {opdAccounts.map((acc) => (
-                        <button
-                          key={acc.username}
-                          type="button"
-                          disabled={submitting || quickBusy !== null}
-                          onClick={() => {
-                            setUsername(acc.username);
-                            setPassword(DEMO_DEFAULT_PASS);
-                            executeLogin(acc.username, DEMO_DEFAULT_PASS, acc.username);
-                          }}
-                          className="min-h-[56px] text-left p-3 rounded-md bg-white hover:bg-[#EFF6FF] active:bg-blue-100 border border-[var(--sk-border)] hover:border-[#2563EB] transition-colors flex items-start justify-between gap-2 disabled:opacity-60"
-                        >
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-1.5">
-                              <Building2 aria-hidden="true" className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />
-                              <span className="text-xs font-bold text-slate-900 truncate">
-                                {acc.agency_code}
-                              </span>
-                            </div>
-                            <div className="font-mono text-[11px] text-[#1D4ED8] mt-0.5">
-                              {acc.username}
-                            </div>
-                            <div className="text-[11px] text-slate-600 truncate">
-                              {acc.title}
-                            </div>
-                          </div>
-                          <span className="text-[11px] font-semibold text-[#1D4ED8] shrink-0 mt-0.5">
-                            {quickBusy === acc.username ? '...' : 'Masuk'}
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+          <p className="mt-6 text-center text-xs text-zinc-600">
+            Sandi akun demo:{' '}
+            <code className="font-mono font-semibold text-zinc-900">{DEMO_DEFAULT_PASS}</code>
+            {' · '}
+            <button
+              type="button"
+              onClick={() => setShowBackendConfig((v) => !v)}
+              className="text-[#0369A1] font-medium hover:underline"
+            >
+              {showBackendConfig ? 'Tutup URL Server' : 'URL Server Backend'}
+            </button>
+          </p>
+
+          {/* Optional Runtime Backend URL Connector (Vercel -> Google Colab Tunnel) */}
+          {showBackendConfig && (
+            <div className="mt-4 rounded-xl bg-[#F7F7F8] border border-zinc-200/90 p-3.5 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-zinc-900 inline-flex items-center gap-1.5">
+                  <Server aria-hidden="true" className="w-3.5 h-3.5 text-[#0369A1]" />
+                  <span>URL Server Backend (Colab / API)</span>
+                </span>
+                {getApiBaseUrl() && (
+                  <button
+                    type="button"
+                    onClick={() => handleConnectBackend('')}
+                    disabled={checkingBackend}
+                    className="text-[11px] font-medium text-zinc-600 hover:text-zinc-950"
+                  >
+                    Reset
+                  </button>
+                )}
+              </div>
+
+              <div className="flex gap-2">
+                <label htmlFor="backend-url-input" className="sr-only">
+                  URL Server Backend SATUKOTA AI
+                </label>
+                <input
+                  id="backend-url-input"
+                  type="url"
+                  value={backendUrlInput}
+                  onChange={(e) => setBackendUrlInput(e.target.value)}
+                  placeholder="https://xxxx.trycloudflare.com"
+                  className="flex-1 h-9 px-3 rounded-lg border border-zinc-200 bg-white font-mono text-xs text-zinc-950 placeholder:text-zinc-500"
+                />
+                <button
+                  type="button"
+                  disabled={checkingBackend}
+                  onClick={() => handleConnectBackend(backendUrlInput)}
+                  className="h-9 px-3 rounded-lg bg-[#18181B] hover:bg-[#27272A] text-white text-xs font-medium disabled:opacity-50 shrink-0"
+                >
+                  {checkingBackend ? 'Cek...' : 'Hubungkan'}
+                </button>
+              </div>
+
+              {backendNotice && (
+                <div
+                  role={backendNotice.ok ? 'status' : 'alert'}
+                  className={`text-[11px] leading-relaxed flex items-start gap-1.5 ${
+                    backendNotice.ok ? 'text-[#065F46]' : 'text-[#9F1239]'
+                  }`}
+                >
+                  {backendNotice.ok ? (
+                    <CheckCircle2 aria-hidden="true" className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                  ) : (
+                    <AlertCircle aria-hidden="true" className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                  )}
+                  <span>{backendNotice.message}</span>
                 </div>
               )}
             </div>
-
-            <div className="pt-3 border-t border-[var(--sk-border)] flex items-center gap-2 text-xs text-slate-600">
-              <UserCheck aria-hidden="true" className="w-4 h-4 text-[#047857] shrink-0" />
-              <span>
-                Operator OPD hanya dapat mengunggah dan melihat data sesuai kewenangan dinasnya (NIK tetap disamarkan).
-              </span>
-            </div>
-          </section>
+          )}
         </div>
       </main>
     </div>
   );
 }
-

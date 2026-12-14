@@ -3,24 +3,30 @@ import {
   AlertCircle,
   AlertTriangle,
   ArrowRight,
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
   Clock,
+  Copy,
   Database,
+  Download,
   Eye,
   EyeOff,
-  Filter,
+  FileText,
   MapPin,
   RefreshCw,
   Search,
   Send,
   Shield,
+  X,
   XCircle,
 } from 'lucide-react';
 import { api } from '../api';
 import type {
   AuthUser,
+  EmonevDashboardData,
+  KecamatanProfile,
   VervalAgencyCode,
   VervalConflictDetail,
   VervalRecordRow,
@@ -30,6 +36,7 @@ import type { TabKey } from './Sidebar';
 
 interface VervalDashboardTabProps {
   currentUser: AuthUser;
+  dashboard: EmonevDashboardData;
   selectedAgency: VervalAgencyCode;
   onSelectAgency: (agency: VervalAgencyCode) => void;
   refreshKey: number;
@@ -39,16 +46,16 @@ interface VervalDashboardTabProps {
 }
 
 const COMBINED_DROPDOWN_OPTIONS: { value: VervalAgencyCode; label: string }[] = [
-  { value: 'ALL', label: 'Verval Individu: Dinsos vs Disdukcapil (Kunci NIK)' },
-  { value: 'WILAYAH', label: 'Korelasi Wilayah: PU, DLH, Dinkes & Dinsos (15 Kecamatan)' },
+  { value: 'ALL', label: 'Verval Individu: Dinsos vs Disdukcapil' },
+  { value: 'WILAYAH', label: 'Korelasi Wilayah: 15 Kecamatan' },
 ];
 
 const AGENCY_DROPDOWN_OPTIONS: { value: VervalAgencyCode; label: string }[] = [
-  { value: 'DINSOS', label: 'Dinas Sosial: DTSEN Desil 1-5' },
-  { value: 'DISDUKCAPIL', label: 'Disdukcapil: Kependudukan (SIAK)' },
-  { value: 'DINKES', label: 'Dinas Kesehatan: Stunting & DBD' },
-  { value: 'PU', label: 'Dinas PU: Drainase & Banjir' },
-  { value: 'DLH', label: 'DLH: TPS & Persampahan' },
+  { value: 'DINSOS', label: 'Dinas Sosial (DTSEN)' },
+  { value: 'DISDUKCAPIL', label: 'Disdukcapil (SIAK)' },
+  { value: 'DINKES', label: 'Dinas Kesehatan (DBD & Stunting)' },
+  { value: 'PU', label: 'Dinas PU (Drainase)' },
+  { value: 'DLH', label: 'DLH (TPS & Sampah)' },
 ];
 
 const AGENCY_SHORT_LABEL: Record<VervalAgencyCode, string> = {
@@ -60,6 +67,47 @@ const AGENCY_SHORT_LABEL: Record<VervalAgencyCode, string> = {
   PU: 'Dinas PU',
   DLH: 'DLH',
 };
+
+const OPD_SHORT_CODE: Record<string, string> = {
+  DISDUKCAPIL: 'Capil',
+  DINSOS: 'Dinsos',
+  DINKES: 'Dinkes',
+  PU: 'PU',
+  DLH: 'DLH',
+};
+
+const KECAMATAN_ABBR: Record<string, string> = {
+  '737101': 'MRS',
+  '737102': 'MMJ',
+  '737103': 'MKS',
+  '737104': 'UJP',
+  '737105': 'WJO',
+  '737106': 'BNT',
+  '737107': 'TLO',
+  '737108': 'UJT',
+  '737109': 'PNK',
+  '737110': 'TMN',
+  '737111': 'BRK',
+  '737112': 'MGL',
+  '737113': 'RPP',
+  '737114': 'TML',
+  '737115': 'SKR',
+};
+
+function getKecAbbr(k: KecamatanProfile): string {
+  return KECAMATAN_ABBR[k.kecamatan_code] || k.kecamatan_name.slice(0, 3).toUpperCase();
+}
+
+function getKecRecordTotal(k: KecamatanProfile): number {
+  return (
+    k.metrics.capil_records +
+    k.metrics.dinsos_recipients +
+    k.metrics.pu_points +
+    k.metrics.dlh_tps +
+    k.metrics.dbd_cases +
+    k.metrics.diare_cases
+  );
+}
 
 function formatHumanLabel(raw?: string | null): string {
   const val = (raw || '').trim();
@@ -86,27 +134,27 @@ function renderCapilStatusText(raw?: string | null) {
   const upper = (raw || '').toUpperCase();
   const label = formatHumanLabel(raw);
   if (!upper || upper.includes('BELUM')) {
-    return <span className="text-xs text-slate-600">{label}</span>;
+    return <span className="text-xs text-zinc-600">{label}</span>;
   }
   if (upper.includes('MENINGGAL')) {
     return (
-      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9F1239]">
-        <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#B91C1C] shrink-0" />
+      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#9F1239]">
+        <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#BE123C] shrink-0" />
         <span>{label}</span>
       </span>
     );
   }
   if (upper.includes('PINDAH')) {
     return (
-      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#92400E]">
-        <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#C2410C] shrink-0" />
+      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#92400E]">
+        <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#D97706] shrink-0" />
         <span>{label}</span>
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-800">
-      <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#047857] shrink-0" />
+    <span className="inline-flex items-center gap-1.5 text-xs text-zinc-800">
+      <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#059669] shrink-0" />
       <span>{label}</span>
     </span>
   );
@@ -117,37 +165,163 @@ function renderSeverityText(raw?: string | null) {
   const label = formatHumanLabel(raw);
   if (upper === 'KRITIS' || upper === 'BERAT') {
     return (
-      <span className="inline-block px-2 py-0.5 rounded text-[11px] font-semibold bg-[#FFE4E6] text-[#9F1239]">
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#FFF1F2] text-[#9F1239]">
+        <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#BE123C]" />
         {label}
       </span>
     );
   }
   if (upper === 'TINGGI') {
     return (
-      <span className="inline-block px-2 py-0.5 rounded text-[11px] font-semibold bg-[#FEF3C7] text-[#92400E]">
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#FFFBEB] text-[#92400E]">
+        <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#D97706]" />
         {label}
       </span>
     );
   }
-  return <span className="text-xs font-medium text-slate-700">{label}</span>;
+  return (
+    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-zinc-100 text-zinc-700">
+      {label}
+    </span>
+  );
 }
 
 const RISK_LEVEL_BADGE: Record<string, string> = {
-  KRITIS: 'bg-[#FFE4E6] text-[#9F1239]',
-  TINGGI: 'bg-[#FEF3C7] text-[#92400E]',
-  SEDANG: 'bg-slate-100 text-slate-800',
+  KRITIS: 'bg-[#FFF1F2] text-[#9F1239]',
+  TINGGI: 'bg-[#FFFBEB] text-[#92400E]',
+  SEDANG: 'bg-[#F0F9FF] text-[#0369A1]',
   RENDAH: 'bg-[#ECFDF5] text-[#065F46]',
 };
 
-const KPI_TONE_CLASS: Record<string, string> = {
-  blue: 'text-[#1D4ED8]',
-  emerald: 'text-[#047857]',
-  rose: 'text-[#B91C1C]',
-  amber: 'text-[#B45309]',
-};
+function escapeCsvCell(val: unknown): string {
+  const s = String(val ?? '');
+  if (/[",\r\n]/.test(s)) {
+    return `"${s.replace(/"/g, '""')}"`;
+  }
+  return s;
+}
+
+function buildCsvContent(agency: VervalAgencyCode, rows: VervalRecordRow[]): string {
+  let headers: string[];
+  let body: unknown[][];
+
+  if (agency === 'ALL') {
+    headers = [
+      'NIK',
+      'Nama',
+      'Kecamatan',
+      'Kelurahan',
+      'Program Dinsos',
+      'Status Dinsos',
+      'Status Disdukcapil',
+      'Hasil Pencocokan',
+      'Skor AI (%)',
+    ];
+    body = rows.map((r) => [
+      r.entity_id,
+      r.entity_name,
+      r.kecamatan_name,
+      r.kelurahan_name,
+      r.dinsos_program || '-',
+      r.dinsos_status || '-',
+      formatHumanLabel(r.capil_status),
+      r.verdict_label || r.verdict || '-',
+      r.ai_similarity ?? '-',
+    ]);
+  } else if (agency === 'WILAYAH') {
+    headers = [
+      'Kode BPS',
+      'Kecamatan',
+      'Dinas PU',
+      'DLH',
+      'Dinkes',
+      'Dinsos',
+      'Skor Risiko',
+      'Level Risiko',
+    ];
+    body = rows.map((r) => [
+      r.kecamatan_code,
+      r.entity_name,
+      r.pu_summary || '-',
+      r.dlh_summary || '-',
+      r.dinkes_summary || '-',
+      r.dinsos_summary || '-',
+      r.compound_risk_score ?? 0,
+      formatHumanLabel(r.risk_level),
+    ]);
+  } else {
+    headers = [
+      'Kode / ID',
+      'Nama / Entitas',
+      'Kecamatan',
+      'Kelurahan',
+      'Indikator',
+      'Nilai',
+      'Status',
+      'Catatan',
+    ];
+    body = rows.map((r) => [
+      r.entity_id,
+      r.entity_name,
+      r.kecamatan_name,
+      r.kelurahan_name,
+      r.indicator_name || '-',
+      r.metric_value ?? '-',
+      r.status_label || formatHumanLabel(r.severity_level),
+      r.notes || '-',
+    ]);
+  }
+
+  const lines = [headers, ...body].map((row) => row.map(escapeCsvCell).join(','));
+  return `\uFEFF${lines.join('\r\n')}`;
+}
+
+/* Razor-slim neutral vertical bar sparkline matching reference card geometry */
+function SlimMetricBars({
+  ratios,
+  highlightColor = '#18181B',
+}: {
+  ratios: number[];
+  highlightColor?: string;
+}) {
+  const maxVal = Math.max(...ratios, 0);
+  const peakIdx = maxVal > 0 ? ratios.indexOf(maxVal) : -1;
+
+  return (
+    <svg
+      aria-hidden="true"
+      width="42"
+      height="32"
+      viewBox="0 0 42 32"
+      className="shrink-0"
+    >
+      {ratios.slice(0, 5).map((val, idx) => {
+        const ratio = maxVal > 0 ? Math.max(0.18, val / maxVal) : 0.14;
+        const barH = Math.round(ratio * 24);
+        const y = 28 - barH;
+        const x = idx * 8 + 4;
+        const isPeak = idx === peakIdx && maxVal > 0;
+        return (
+          <g key={idx}>
+            <rect x={x} y={4} width={2} height={24} rx={1} fill="#ECECEF" />
+            <rect
+              x={x}
+              y={y}
+              width={2}
+              height={barH}
+              rx={1}
+              fill={isPeak ? highlightColor : maxVal > 0 ? '#A1A1AA' : '#D4D4D8'}
+            />
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
 
 export function VervalDashboardTab({
   currentUser,
+  dashboard,
   selectedAgency,
   onSelectAgency,
   refreshKey,
@@ -168,16 +342,45 @@ export function VervalDashboardTab({
   const [actionError, setActionError] = useState<string | null>(null);
   const [revealPii, setRevealPii] = useState(false);
   const [bucketFilter, setBucketFilter] = useState<string>('ALL');
+  const [kecamatanFilter, setKecamatanFilter] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedRowId, setExpandedRowId] = useState<number | null>(null);
   const [busyConflictId, setBusyConflictId] = useState<number | null>(null);
   const [stewardNote, setStewardNote] = useState('');
+
+  // Analytics state (100% live backend data)
+  const [chartMode, setChartMode] = useState<'risk' | 'records'>('risk');
+  const [activeKecCode, setActiveKecCode] = useState<string>(
+    dashboard.kecamatan_profiles[0]?.kecamatan_code || '737112'
+  );
+
+  // Quick AI Policy Memo modal
+  const [memoOpen, setMemoOpen] = useState(false);
+  const [memoLoading, setMemoLoading] = useState(false);
+  const [memoError, setMemoError] = useState<string | null>(null);
+  const [memoData, setMemoData] = useState<{
+    generated_by: string;
+    briefing_markdown: string;
+    latency_ms: number;
+  } | null>(null);
+  const [copiedMemo, setCopiedMemo] = useState(false);
 
   useEffect(() => {
     if (!canRevealPii && revealPii) {
       setRevealPii(false);
     }
   }, [canRevealPii, revealPii]);
+
+  useEffect(() => {
+    if (!memoOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMemoOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [memoOpen]);
 
   const loadRecords = useCallback(async () => {
     setLoading(true);
@@ -214,10 +417,21 @@ export function VervalDashboardTab({
 
   useEffect(() => {
     setBucketFilter('ALL');
+    setKecamatanFilter(null);
     setSearchQuery('');
     setExpandedRowId(null);
     setActionError(null);
   }, [effectiveAgency]);
+
+  useEffect(() => {
+    if (!dashboard.kecamatan_profiles.length) return;
+    const sorted = [...dashboard.kecamatan_profiles].sort(
+      (a, b) => b.compound_risk_score - a.compound_risk_score
+    );
+    if (sorted[0] && sorted[0].compound_risk_score > 0) {
+      setActiveKecCode(sorted[0].kecamatan_code);
+    }
+  }, [dashboard.kpis.connected_agencies, dashboard.kpis.total_canonical_records]);
 
   const handleResolveConflict = async (
     conflict: VervalConflictDetail,
@@ -256,11 +470,32 @@ export function VervalDashboardTab({
     }
   };
 
+  const handleQuickMemo = async () => {
+    setMemoOpen(true);
+    setMemoLoading(true);
+    setMemoError(null);
+    try {
+      const res = await api.generatePolicyBriefing(dashboard.tahun);
+      setMemoData(res);
+    } catch (err) {
+      setMemoError(
+        err instanceof Error
+          ? `Gagal menyusun Memo Kebijakan AI (${err.message}).`
+          : 'Gagal menyusun Memo Kebijakan AI.'
+      );
+    } finally {
+      setMemoLoading(false);
+    }
+  };
+
   const filteredRecords = useMemo(() => {
     if (!data) return [];
     const q = searchQuery.trim().toLowerCase();
     return data.records.filter((r) => {
       if (bucketFilter !== 'ALL' && r.filter_bucket !== bucketFilter) {
+        return false;
+      }
+      if (kecamatanFilter && r.kecamatan_code !== kecamatanFilter) {
         return false;
       }
       if (!q) return true;
@@ -287,7 +522,22 @@ export function VervalDashboardTab({
         .toLowerCase();
       return haystack.includes(q);
     });
-  }, [data, bucketFilter, searchQuery]);
+  }, [data, bucketFilter, kecamatanFilter, searchQuery]);
+
+  const handleExportCsv = () => {
+    if (filteredRecords.length === 0) return;
+    const csv = buildCsvContent(effectiveAgency, filteredRecords);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const dateStamp = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `satukota_${effectiveAgency.toLowerCase()}_${dateStamp}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
 
   const bucketCounts = useMemo(() => {
     const counts = { ALL: 0, BERMASALAH: 0, PRIORITAS: 0, VALID: 0 };
@@ -301,11 +551,12 @@ export function VervalDashboardTab({
     return counts;
   }, [data]);
 
-  const capilStatus = data?.agency_statuses.find((a) => a.code === 'DISDUKCAPIL');
-  const dinsosStatus = data?.agency_statuses.find((a) => a.code === 'DINSOS');
-  const dinkesStatus = data?.agency_statuses.find((a) => a.code === 'DINKES');
-  const puStatus = data?.agency_statuses.find((a) => a.code === 'PU');
-  const dlhStatus = data?.agency_statuses.find((a) => a.code === 'DLH');
+  const agencyStatuses = data?.agency_statuses || dashboard.agencies;
+  const capilStatus = agencyStatuses.find((a) => a.code === 'DISDUKCAPIL');
+  const dinsosStatus = agencyStatuses.find((a) => a.code === 'DINSOS');
+  const dinkesStatus = agencyStatuses.find((a) => a.code === 'DINKES');
+  const puStatus = agencyStatuses.find((a) => a.code === 'PU');
+  const dlhStatus = agencyStatuses.find((a) => a.code === 'DLH');
   const pendingWilayahOpds = [puStatus, dlhStatus, dinkesStatus, dinsosStatus].filter(
     (ag): ag is NonNullable<typeof ag> => Boolean(ag && ag.sync_status === 'PENDING_SYNC')
   );
@@ -313,197 +564,223 @@ export function VervalDashboardTab({
     (c) => c.resolution_status === 'OPEN'
   );
 
-  // Determine the single focal KPI (elevating urgent findings over passive totals per R-14)
-  const focalKpiIndex = useMemo(() => {
-    if (!data || data.kpis.length === 0) return 0;
-    const roseIdx = data.kpis.findIndex((k) => k.tone === 'rose');
-    return roseIdx >= 0 ? roseIdx : 0;
-  }, [data]);
+  const orderedKecamatan = useMemo(() => {
+    return [...dashboard.kecamatan_profiles].sort((a, b) =>
+      a.kecamatan_code.localeCompare(b.kecamatan_code)
+    );
+  }, [dashboard.kecamatan_profiles]);
+
+  const hasKecData = useMemo(
+    () =>
+      orderedKecamatan.some(
+        (k) => k.risk_level !== 'BELUM' || getKecRecordTotal(k) > 0
+      ),
+    [orderedKecamatan]
+  );
+
+  const maxKecRecords = useMemo(
+    () => Math.max(...orderedKecamatan.map(getKecRecordTotal), 1),
+    [orderedKecamatan]
+  );
+
+  const avgKecRisk = useMemo(() => {
+    const active = orderedKecamatan.filter((k) => k.risk_level !== 'BELUM');
+    if (active.length === 0) return 0;
+    const sum = active.reduce((acc, k) => acc + k.compound_risk_score, 0);
+    return Math.round(sum / active.length);
+  }, [orderedKecamatan]);
+
+  const activeKec = useMemo(
+    () =>
+      orderedKecamatan.find((k) => k.kecamatan_code === activeKecCode) ||
+      orderedKecamatan[0],
+    [orderedKecamatan, activeKecCode]
+  );
+
+  const filteredKecProfile = useMemo(
+    () =>
+      kecamatanFilter
+        ? orderedKecamatan.find((k) => k.kecamatan_code === kecamatanFilter) || null
+        : null,
+    [orderedKecamatan, kecamatanFilter]
+  );
+
+  const maxOpdRecords = useMemo(
+    () => Math.max(...dashboard.agencies.map((a) => a.total_records), 1),
+    [dashboard.agencies]
+  );
+
+  const opdRecordSeries = useMemo(
+    () => dashboard.agencies.map((a) => a.total_records),
+    [dashboard.agencies]
+  );
+  const topFiveRiskSeries = useMemo(() => {
+    const scores = [...dashboard.kecamatan_profiles]
+      .sort((a, b) => b.compound_risk_score - a.compound_risk_score)
+      .slice(0, 5)
+      .map((k) => k.compound_risk_score);
+    return scores.length === 5 ? scores : [0, 0, 0, 0, 0];
+  }, [dashboard.kecamatan_profiles]);
+  const opdConnectedSeries = useMemo(
+    () => dashboard.agencies.map((a) => (a.sync_status === 'PENDING_SYNC' ? 0 : 1)),
+    [dashboard.agencies]
+  );
 
   const renderVerdictBadge = (row: VervalRecordRow) => {
     switch (row.verdict) {
       case 'SALAH_SASARAN':
         return (
-          <span className="inline-block px-2 py-0.5 rounded text-[11px] font-semibold bg-[#FFE4E6] text-[#9F1239]">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#FFF1F2] text-[#9F1239]">
+            <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#BE123C]" />
             Tidak cocok SIAK
           </span>
         );
       case 'DUPLIKAT':
         return (
-          <span className="inline-block px-2 py-0.5 rounded text-[11px] font-semibold bg-[#FEF3C7] text-[#92400E]">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#FFFBEB] text-[#92400E]">
+            <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#D97706]" />
             Terdaftar ganda
           </span>
         );
       case 'TERSINKRON':
-        return <span className="text-xs font-semibold text-[#065F46]">Diperbarui</span>;
+        return (
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#ECFDF5] text-[#065F46]">
+            <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#059669]" />
+            Diperbarui
+          </span>
+        );
       case 'PERLU_CEK_DINSOS':
-        return <span className="text-xs font-medium text-slate-800">Perlu cek Dinsos</span>;
+        return (
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-zinc-100 text-zinc-700">
+            Perlu cek Dinsos
+          </span>
+        );
       case 'MENUNGGU_DINSOS':
-        return <span className="text-xs text-slate-600">Menunggu data Dinsos</span>;
+        return <span className="text-xs text-zinc-600">Menunggu Dinsos</span>;
       case 'MENUNGGU_CAPIL':
-        return <span className="text-xs text-slate-600">Menunggu data Disdukcapil</span>;
+        return <span className="text-xs text-zinc-600">Menunggu Disdukcapil</span>;
       default:
-        return <span className="text-xs font-medium text-[#065F46]">Sesuai</span>;
+        return (
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#ECFDF5] text-[#065F46]">
+            <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#059669]" />
+            Sesuai
+          </span>
+        );
     }
   };
 
   const selectedAgencyShortTitle = data ? data.title.split(':')[0].trim() : '';
 
+  const tableSectionLabel =
+    effectiveAgency === 'ALL'
+      ? 'VERVAL INDIVIDU LINTAS-OPD'
+      : effectiveAgency === 'WILAYAH'
+        ? 'KORELASI 15 KECAMATAN'
+        : `DATA ${AGENCY_SHORT_LABEL[effectiveAgency].toUpperCase()}`;
+
   return (
-    <div className="space-y-5">
-      {/* 1. Primary Control Bar: Agency Dropdown + UU PDP Switch + Quick OPD Bar */}
-      <section aria-label="Pemilih instansi dan kontrol privasi" className="sk-panel p-4 sm:p-5 space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1">
-            <label
-              htmlFor="agency-dropdown"
-              className="text-xs font-bold text-slate-700 shrink-0"
-            >
-              Tampilkan Data:
+    <div className="space-y-4">
+      {/* 1. Calm Greeting & Unified Sleek Controls */}
+      <section
+        aria-label="Sapaan dan kontrol tampilan data"
+        className="flex flex-col lg:flex-row lg:items-center justify-between gap-3"
+      >
+        <h1 className="text-[22px] font-semibold tracking-tight text-zinc-950">
+          Selamat datang, {currentUser.full_name}
+        </h1>
+
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="relative min-w-[220px] sm:min-w-[260px]">
+            <label htmlFor="agency-dropdown" className="sr-only">
+              Pilih tampilan data atau instansi OPD
             </label>
-            <div className="relative flex-1 max-w-lg">
-              <select
-                id="agency-dropdown"
-                value={effectiveAgency}
-                onChange={(e) => onSelectAgency(e.target.value as VervalAgencyCode)}
-                className="w-full min-h-[44px] appearance-none pl-3.5 pr-10 py-2 rounded-md border-2 border-[#2563EB]/35 bg-[#EFF6FF]/60 hover:border-[#2563EB] focus:border-[#1E3A8A] focus:bg-white text-sm font-bold text-slate-900 transition-colors"
+            <select
+              id="agency-dropdown"
+              value={effectiveAgency}
+              onChange={(e) => onSelectAgency(e.target.value as VervalAgencyCode)}
+              className="w-full h-9 appearance-none pl-3 pr-8 rounded-lg border border-zinc-200 bg-white hover:border-zinc-300 text-xs font-medium text-zinc-900 transition-colors"
+            >
+              {allowedCombinedOptions.length > 0 && (
+                <optgroup label="Gabungan Lintas-OPD">
+                  {allowedCombinedOptions.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              {allowedAgencyOptions.length > 0 && (
+                <optgroup label="Data Per Instansi (OPD)">
+                  {allowedAgencyOptions.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+            </select>
+            <ChevronDown
+              aria-hidden="true"
+              className="w-3.5 h-3.5 text-zinc-500 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2"
+            />
+          </div>
+
+          {data?.is_pii_domain ? (
+            canRevealPii ? (
+              <button
+                type="button"
+                role="switch"
+                aria-checked={!revealPii}
+                onClick={() => setRevealPii((v) => !v)}
+                className="h-9 inline-flex items-center gap-1.5 px-3 rounded-lg text-xs font-medium border border-zinc-200 bg-white hover:border-zinc-300 text-zinc-800 transition-colors"
               >
-                {allowedCombinedOptions.length > 0 && (
-                  <optgroup label="Gabungan Lintas-OPD">
-                    {allowedCombinedOptions.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </optgroup>
-                )}
-                {allowedAgencyOptions.length > 0 && (
-                  <optgroup label="Data Per Instansi (OPD)">
-                    {allowedAgencyOptions.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </optgroup>
-                )}
-              </select>
-              <ChevronDown
-                aria-hidden="true"
-                className="w-4 h-4 text-[#1E3A8A] pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"
-              />
-            </div>
-          </div>
-
-          {/* UU PDP Masking Toggle */}
-          <div className="flex items-center gap-2 shrink-0">
-            {data?.is_pii_domain ? (
-              canRevealPii ? (
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={!revealPii}
-                  onClick={() => setRevealPii((v) => !v)}
-                  className={`min-h-[44px] inline-flex items-center gap-2 px-3.5 py-2 rounded-md text-xs font-semibold border transition-colors ${
-                    !revealPii
-                      ? 'bg-[#ECFDF5] border-emerald-400 text-[#065F46] hover:bg-emerald-100'
-                      : 'bg-[#FEF3C7] border-amber-400 text-[#92400E] hover:bg-amber-200/70'
+                <span
+                  aria-hidden="true"
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    !revealPii ? 'bg-[#059669]' : 'bg-[#D97706]'
                   }`}
-                >
-                  {!revealPii ? (
-                    <>
-                      <Shield aria-hidden="true" className="w-4 h-4 text-[#047857]" />
-                      <span>Sensor UU PDP: Aktif</span>
-                      <Eye aria-hidden="true" className="w-3.5 h-3.5" />
-                    </>
-                  ) : (
-                    <>
-                      <EyeOff aria-hidden="true" className="w-4 h-4 text-[#92400E]" />
-                      <span>Mode Verifikasi Walidata (NIK Terbuka)</span>
-                    </>
-                  )}
-                </button>
-              ) : (
-                <span className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-xs font-semibold bg-[#ECFDF5] text-[#065F46] border border-emerald-300">
-                  <Shield aria-hidden="true" className="w-3.5 h-3.5 text-[#047857]" />
-                  <span>Sensor UU PDP: Aktif (Terkunci bagi Operator OPD)</span>
-                </span>
-              )
+                />
+                <span>{!revealPii ? 'Sensor UU PDP' : 'NIK Terbuka'}</span>
+                {!revealPii ? (
+                  <Eye aria-hidden="true" className="w-3.5 h-3.5 text-zinc-500" />
+                ) : (
+                  <EyeOff aria-hidden="true" className="w-3.5 h-3.5 text-[#92400E]" />
+                )}
+              </button>
             ) : (
-              <span className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
-                <Shield aria-hidden="true" className="w-3.5 h-3.5 text-slate-600" />
-                Data Agregat / Aset (Non-PII)
+              <span className="h-9 inline-flex items-center gap-1.5 px-3 rounded-lg text-xs font-medium bg-white text-zinc-700 border border-zinc-200">
+                <Shield aria-hidden="true" className="w-3.5 h-3.5 text-[#059669]" />
+                <span>Sensor UU PDP</span>
               </span>
-            )}
-          </div>
+            )
+          ) : (
+            <span className="h-9 inline-flex items-center gap-1.5 px-3 rounded-lg text-xs font-medium bg-white text-zinc-600 border border-zinc-200">
+              <Shield aria-hidden="true" className="w-3.5 h-3.5 text-zinc-500" />
+              <span>Non-PII</span>
+            </span>
+          )}
+
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            disabled={filteredRecords.length === 0}
+            title={
+              filteredRecords.length === 0
+                ? 'Hubungkan data OPD terlebih dahulu untuk mengunduh CSV'
+                : 'Unduh baris tabel aktif sebagai file CSV'
+            }
+            className="h-9 px-3.5 rounded-lg bg-[#18181B] hover:bg-[#27272A] text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors disabled:opacity-40"
+          >
+            <Download aria-hidden="true" className="w-3.5 h-3.5" />
+            <span>Ekspor CSV</span>
+          </button>
         </div>
-
-        {/* Subtitle + Compact OPD Status Switcher */}
-        {data && (
-          <div className="pt-3 border-t border-[var(--sk-border-subtle)] flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <p className="text-xs text-slate-600 leading-relaxed">{data.subtitle}</p>
-            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Status 5 OPD">
-              {data.agency_statuses.map((ag) => {
-                const isSelected = effectiveAgency === ag.code;
-                const canOpen = allowedViews.includes(ag.code as VervalAgencyCode);
-                const pending = ag.sync_status === 'PENDING_SYNC';
-                const review = ag.sync_status === 'NEEDS_REVIEW';
-                const badgeStyle = isSelected
-                  ? 'bg-[#1E3A8A] text-[#FACC15] border-[#1E3A8A]'
-                  : pending
-                    ? 'bg-[#FFFBEB] text-[#92400E] border-amber-300'
-                    : review
-                      ? 'bg-[#FFF1F2] text-[#9F1239] border-rose-300'
-                      : 'bg-slate-50 text-slate-800 border-[var(--sk-border)]';
-                const dotColor = isSelected
-                  ? 'bg-[#FACC15]'
-                  : pending
-                    ? 'bg-[#C2410C]'
-                    : review
-                      ? 'bg-[#B91C1C]'
-                      : 'bg-[#047857]';
-
-                if (!canOpen) {
-                  return (
-                    <span
-                      key={ag.code}
-                      title={`Status ${ag.short_name} (di luar wewenang akses langsung akun ini)`}
-                      className={`min-h-[34px] inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium border opacity-80 ${badgeStyle}`}
-                    >
-                      <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full ${dotColor}`} />
-                      <span>{ag.short_name}</span>
-                      <span className="sk-tabular font-normal">
-                        ({pending ? 'Silo' : ag.total_records})
-                      </span>
-                    </span>
-                  );
-                }
-
-                return (
-                  <button
-                    key={ag.code}
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() => onSelectAgency(ag.code as VervalAgencyCode)}
-                    className={`min-h-[34px] inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-semibold border transition-colors hover:brightness-95 ${badgeStyle}`}
-                  >
-                    <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full ${dotColor}`} />
-                    <span>{ag.short_name}</span>
-                    <span className="sk-tabular font-normal">
-                      ({pending ? 'Silo' : ag.total_records})
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
       </section>
 
-      {/* Error State Banner */}
       {(error || actionError) && (
         <div
           role="alert"
-          className="px-4 py-3 rounded-md bg-[#FFE4E6] border border-rose-300 text-xs text-[#9F1239] flex flex-wrap items-center justify-between gap-3"
+          className="px-4 py-3 rounded-xl bg-[#FFF1F2] border border-rose-200 text-xs text-[#9F1239] flex flex-wrap items-center justify-between gap-3"
         >
           <div className="flex items-center gap-2">
             <AlertCircle aria-hidden="true" className="w-4 h-4 shrink-0" />
@@ -512,106 +789,389 @@ export function VervalDashboardTab({
           <button
             type="button"
             onClick={loadRecords}
-            className="min-h-[36px] px-3 py-1.5 rounded-md bg-[#B91C1C] hover:bg-rose-900 text-white font-semibold inline-flex items-center gap-1.5"
+            className="h-8 px-3 rounded-lg bg-[#BE123C] hover:bg-rose-800 text-white font-medium inline-flex items-center gap-1.5"
           >
             <RefreshCw aria-hidden="true" className="w-3.5 h-3.5" />
-            Muat Ulang
+            <span>Muat Ulang</span>
           </button>
         </div>
       )}
 
-      {/* 2. Hierarchical Civic Ledger Metrics Strip (focal metric emphasized over passive totals) */}
+      {/* 2. Four Double-Layer KPI Cards */}
       {data && data.kpis.length > 0 && (
-        <section aria-label="Ringkasan metrik verifikasi" className="sk-panel overflow-hidden">
-          <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[var(--sk-border-subtle)]">
-            {/* Primary Focal Metric */}
-            {(() => {
-              const focal = data.kpis[focalKpiIndex];
-              const isAlert = focal.tone === 'rose' && focal.value !== '0';
-              return (
-                <div
-                  className={`lg:col-span-4 p-4 sm:p-5 border-t-4 ${
-                    isAlert
-                      ? 'border-t-[#B91C1C] bg-[#FFF1F2]/50'
-                      : 'border-t-[#FACC15] bg-[#EFF6FF]/40'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-slate-800">{focal.label}</span>
-                    <span
-                      className={`text-[11px] font-bold px-2 py-0.5 rounded ${
-                        isAlert
-                          ? 'bg-[#FFE4E6] text-[#9F1239]'
-                          : 'bg-[#1E3A8A] text-[#FACC15]'
-                      }`}
-                    >
-                      {isAlert ? 'Prioritas Tindakan' : 'Ringkasan Utama'}
-                    </span>
-                  </div>
-                  <div
-                    className={`sk-tabular mt-2 text-3xl font-extrabold tracking-tight ${
-                      KPI_TONE_CLASS[focal.tone] || 'text-slate-900'
-                    }`}
-                  >
-                    {focal.value}
-                  </div>
-                  <div className="mt-1 text-xs text-slate-600">{focal.hint}</div>
-                </div>
-              );
-            })()}
+        <section
+          aria-label="Ringkasan metrik verifikasi"
+          className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5"
+        >
+          {data.kpis.map((kpi, idx) => {
+            const isZero = kpi.value === '0' || kpi.value.startsWith('0/');
+            const isAlert = kpi.tone === 'rose' && !isZero;
+            const ratios =
+              idx === 0
+                ? topFiveRiskSeries
+                : idx === 1
+                  ? opdConnectedSeries
+                  : opdRecordSeries;
 
-            {/* Supporting Metrics Ledger */}
-            <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[var(--sk-border-subtle)]">
-              {data.kpis
-                .filter((_, idx) => idx !== focalKpiIndex)
-                .map((kpi) => (
-                  <div key={kpi.key} className="p-4 sm:p-5 flex flex-col justify-between bg-white">
-                    <div className="text-xs font-semibold text-slate-600">{kpi.label}</div>
-                    <div
-                      className={`sk-tabular mt-1.5 text-2xl font-bold ${
-                        KPI_TONE_CLASS[kpi.tone] || 'text-slate-900'
-                      }`}
-                    >
+            return (
+              <div key={kpi.key} className="sk-tray flex flex-col justify-between">
+                <div className="sk-tray-inner px-4 py-3.5 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="sk-mono-label truncate">{kpi.label}</div>
+                    <div className="font-mono sk-tabular mt-1 text-[22px] font-semibold tracking-tight text-zinc-950">
                       {kpi.value}
                     </div>
-                    <div className="mt-1 text-xs text-slate-600">{kpi.hint}</div>
                   </div>
-                ))}
-            </div>
-          </div>
+                  <SlimMetricBars
+                    ratios={ratios}
+                    highlightColor={isAlert ? '#BE123C' : idx === 0 ? '#0284C7' : '#18181B'}
+                  />
+                </div>
+                <div className="px-2.5 pt-2 pb-1 flex items-center justify-between gap-2 text-[11px]">
+                  <span className="text-zinc-600 truncate">{kpi.hint}</span>
+                  {isAlert && (
+                    <span className="font-medium text-[#9F1239] shrink-0">Perlu cek</span>
+                  )}
+                </div>
+              </div>
+            );
+          })}
         </section>
       )}
 
-      {/* 3. Contextual Silo Banner in ALL & WILAYAH modes */}
+      {/* 3. Slim 2-Column Visual Analytics Row */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-3.5">
+        <section
+          aria-label="Sebaran risiko dan data 15 kecamatan Makassar"
+          className="xl:col-span-8 sk-tray flex flex-col"
+        >
+          <div className="px-3 pt-1 pb-2 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="sk-mono-label">SEBARAN 15 KECAMATAN</h2>
+            <div
+              role="group"
+              aria-label="Pilih metrik grafik kecamatan"
+              className="inline-flex items-center bg-[#ECECEF] rounded-lg p-0.5"
+            >
+              <button
+                type="button"
+                aria-pressed={chartMode === 'risk'}
+                onClick={() => setChartMode('risk')}
+                className={`h-7 px-2.5 rounded-md text-[11px] font-medium transition-colors ${
+                  chartMode === 'risk'
+                    ? 'bg-white text-zinc-950 shadow-[var(--sk-shadow-card)]'
+                    : 'text-zinc-600 hover:text-zinc-950'
+                }`}
+              >
+                Skor Risiko
+              </button>
+              <button
+                type="button"
+                aria-pressed={chartMode === 'records'}
+                onClick={() => setChartMode('records')}
+                className={`h-7 px-2.5 rounded-md text-[11px] font-medium transition-colors ${
+                  chartMode === 'records'
+                    ? 'bg-white text-zinc-950 shadow-[var(--sk-shadow-card)]'
+                    : 'text-zinc-600 hover:text-zinc-950'
+                }`}
+              >
+                Catatan
+              </button>
+            </div>
+          </div>
+
+          <div className="sk-tray-inner px-4 py-4 sm:px-5 flex-1 flex flex-col justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-baseline gap-2">
+                <span className="text-xs text-zinc-600">
+                  {chartMode === 'risk' ? 'Rata-rata Risiko:' : 'Total Catatan:'}
+                </span>
+                <span className="font-mono sk-tabular text-lg font-semibold text-zinc-950">
+                  {chartMode === 'risk' ? `${avgKecRisk}/100` : dashboard.kpis.total_canonical_records}
+                </span>
+              </div>
+
+              {hasKecData && activeKec ? (
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span className="text-zinc-700 font-medium">
+                    Kec. {activeKec.kecamatan_name}
+                  </span>
+                  <span className="font-mono sk-tabular text-[11px] text-zinc-600">
+                    {chartMode === 'risk'
+                      ? `Skor ${activeKec.compound_risk_score}`
+                      : `${getKecRecordTotal(activeKec)} baris`}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setKecamatanFilter((curr) =>
+                        curr === activeKec.kecamatan_code ? null : activeKec.kecamatan_code
+                      )
+                    }
+                    className={`h-7 px-2.5 rounded-md text-[11px] font-medium border transition-colors ${
+                      kecamatanFilter === activeKec.kecamatan_code
+                        ? 'bg-[#F0F9FF] text-[#0369A1] border-[#BAE6FD]'
+                        : 'bg-white text-zinc-700 border-zinc-200 hover:border-zinc-300'
+                    }`}
+                  >
+                    {kecamatanFilter === activeKec.kecamatan_code ? 'Hapus filter' : 'Filter tabel'}
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2 text-[11px] text-zinc-600">
+                  <span>Belum ada data OPD tersambung</span>
+                  {allowedUploads.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => onJumpTab('connector')}
+                      className="text-[#0369A1] font-semibold hover:underline"
+                    >
+                      Sambungkan
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div className="overflow-x-auto">
+              <div className="min-w-[520px] flex items-stretch gap-3 pt-1">
+                <div
+                  aria-hidden="true"
+                  className="flex flex-col justify-between pb-5 text-right font-mono text-[10px] text-zinc-500 w-6 shrink-0 select-none"
+                >
+                  <span>{chartMode === 'risk' ? '100' : maxKecRecords}</span>
+                  <span>{chartMode === 'risk' ? '50' : Math.round(maxKecRecords / 2)}</span>
+                  <span>0</span>
+                </div>
+
+                <div className="flex-1 grid grid-cols-[repeat(15,minmax(0,1fr))] gap-1.5 items-end">
+                  {orderedKecamatan.map((k) => {
+                    const totalRec = getKecRecordTotal(k);
+                    const rawMetric = chartMode === 'risk' ? k.compound_risk_score : totalRec;
+                    const maxMetric = chartMode === 'risk' ? 100 : maxKecRecords;
+                    const filledBlocks =
+                      rawMetric > 0
+                        ? Math.max(1, Math.min(10, Math.round((rawMetric / maxMetric) * 10)))
+                        : 0;
+                    const isSelected = activeKec?.kecamatan_code === k.kecamatan_code;
+                    const isFiltered = kecamatanFilter === k.kecamatan_code;
+
+                    return (
+                      <button
+                        key={k.kecamatan_code}
+                        type="button"
+                        onClick={() => setActiveKecCode(k.kecamatan_code)}
+                        onMouseEnter={() => setActiveKecCode(k.kecamatan_code)}
+                        aria-pressed={isSelected}
+                        aria-label={`Kecamatan ${k.kecamatan_name}: skor risiko ${k.compound_risk_score}, ${totalRec} catatan`}
+                        title={`Kec. ${k.kecamatan_name} (${k.kecamatan_code})`}
+                        className="group flex flex-col items-center gap-1.5 py-0.5 rounded-md focus-visible:outline-[#0EA5E9]"
+                      >
+                        <div className="w-full flex flex-col-reverse gap-[3px] items-center">
+                          {Array.from({ length: 10 }).map((_, blockIdx) => {
+                            const isFilled = blockIdx < filledBlocks;
+                            let cellColor = '#F1F1F4';
+                            if (isFilled) {
+                              if (isSelected) {
+                                cellColor = '#0284C7';
+                              } else if (
+                                chartMode === 'risk' &&
+                                k.risk_level === 'KRITIS' &&
+                                blockIdx >= filledBlocks - 2
+                              ) {
+                                cellColor = '#BE123C';
+                              } else {
+                                cellColor = '#18181B';
+                              }
+                            }
+                            return (
+                              <span
+                                key={blockIdx}
+                                aria-hidden="true"
+                                className="w-full max-w-[14px] h-[7px] rounded-[1.5px] transition-colors"
+                                style={{ backgroundColor: cellColor }}
+                              />
+                            );
+                          })}
+                        </div>
+                        <span
+                          className={`font-mono text-[10px] tracking-tight ${
+                            isFiltered
+                              ? 'font-semibold text-[#0369A1] underline'
+                              : isSelected
+                                ? 'font-semibold text-zinc-950'
+                                : 'text-zinc-600'
+                          }`}
+                        >
+                          {getKecAbbr(k)}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section
+          aria-label="Ringkasan keterhubungan 5 OPD dan memo kebijakan AI"
+          className="xl:col-span-4 sk-tray flex flex-col"
+        >
+          <div className="px-3 pt-1 pb-2 flex items-center justify-between gap-2">
+            <h2 className="sk-mono-label">KETERHUBUNGAN 5 OPD</h2>
+            <span className="font-mono sk-tabular text-[11px] text-zinc-600">
+              {dashboard.kpis.connected_agencies}/{dashboard.kpis.total_agencies} aktif
+            </span>
+          </div>
+
+          <div className="sk-tray-inner px-4 py-4 sm:px-5 flex-1 flex flex-col justify-between gap-3.5">
+            <div className="space-y-2.5">
+              <div className="flex items-baseline justify-between gap-2">
+                <div>
+                  <div className="text-[11px] text-zinc-600">Total Catatan Terselaraskan</div>
+                  <div className="font-mono sk-tabular text-xl font-semibold text-zinc-950 mt-0.5">
+                    {dashboard.kpis.total_canonical_records}
+                    <span className="text-xs font-sans font-normal text-zinc-600 ml-1">baris</span>
+                  </div>
+                </div>
+                <span className="font-mono text-[11px] text-zinc-600">TA {dashboard.tahun}</span>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleQuickMemo}
+                disabled={memoLoading}
+                className="w-full h-9 px-3 rounded-lg bg-[#F6F6F7] hover:bg-[#F0F9FF] border border-zinc-200/80 hover:border-[#BAE6FD] text-left flex items-center justify-between gap-2 transition-colors disabled:opacity-60"
+              >
+                <span className="inline-flex items-center gap-2 min-w-0">
+                  <FileText aria-hidden="true" className="w-3.5 h-3.5 text-[#0369A1] shrink-0" />
+                  <span className="text-xs font-medium text-zinc-800 truncate">
+                    {memoLoading ? 'Menyusun Memo Kebijakan...' : 'Susun Memo Kebijakan AI'}
+                  </span>
+                </span>
+                <ArrowRight aria-hidden="true" className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
+              </button>
+            </div>
+
+            <div className="relative pt-1">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-1 top-6 bottom-8 flex flex-col justify-between"
+              >
+                <div className="border-t border-dashed border-zinc-200/80" />
+                <div className="border-t border-dashed border-zinc-200/80" />
+                <div className="border-t border-dashed border-zinc-200/80" />
+              </div>
+
+              <div className="relative grid grid-cols-5 gap-1.5 items-end">
+                {dashboard.agencies.map((ag) => {
+                  const isPending = ag.sync_status === 'PENDING_SYNC';
+                  const isReview = ag.sync_status === 'NEEDS_REVIEW';
+                  const isCurrent = effectiveAgency === ag.code;
+                  const canOpen = allowedViews.includes(ag.code as VervalAgencyCode);
+                  const canConnect = isPending && canUpload(ag.code);
+                  const heightPct = isPending
+                    ? 0
+                    : Math.max(16, Math.round((ag.total_records / maxOpdRecords) * 100));
+                  const barColor = isCurrent
+                    ? '#0284C7'
+                    : isReview
+                      ? '#BE123C'
+                      : '#18181B';
+
+                  const inner = (
+                    <>
+                      <span className="font-mono sk-tabular text-[10px] text-zinc-600">
+                        {isPending ? '0' : ag.total_records}
+                      </span>
+                      <div className="w-[5px] h-20 rounded-full bg-[#ECECEF] flex items-end overflow-hidden">
+                        {heightPct > 0 && (
+                          <div
+                            className="w-full rounded-full transition-all"
+                            style={{
+                              height: `${heightPct}%`,
+                              backgroundColor: barColor,
+                            }}
+                          />
+                        )}
+                      </div>
+                      <span
+                        className={`font-mono text-[10px] truncate max-w-full ${
+                          isCurrent ? 'font-semibold text-[#0369A1]' : 'text-zinc-600'
+                        }`}
+                      >
+                        {OPD_SHORT_CODE[ag.code] || ag.short_name}
+                      </span>
+                    </>
+                  );
+
+                  if (canConnect || canOpen) {
+                    return (
+                      <button
+                        key={ag.code}
+                        type="button"
+                        onClick={() => {
+                          if (canConnect) {
+                            onJumpToConnect(ag.code);
+                          } else if (canOpen) {
+                            onSelectAgency(ag.code as VervalAgencyCode);
+                          }
+                        }}
+                        title={
+                          canConnect
+                            ? `Sambungkan data ${ag.short_name}`
+                            : `Lihat data ${ag.short_name} (${ag.total_records} baris)`
+                        }
+                        className={`flex flex-col items-center gap-1.5 py-1.5 px-1 rounded-lg transition-colors ${
+                          isCurrent ? 'bg-[#F0F9FF]' : 'hover:bg-zinc-50'
+                        }`}
+                      >
+                        {inner}
+                      </button>
+                    );
+                  }
+
+                  return (
+                    <div
+                      key={ag.code}
+                      title={`${ag.short_name}: ${isPending ? 'Belum tersambung' : `${ag.total_records} baris`}`}
+                      className="flex flex-col items-center gap-1.5 py-1.5 px-1 opacity-80"
+                    >
+                      {inner}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      {/* 4. Contextual Partial-Sync Guidance */}
       {data &&
         effectiveAgency === 'ALL' &&
         capilStatus?.sync_status !== 'PENDING_SYNC' &&
         dinsosStatus?.sync_status === 'PENDING_SYNC' && (
           <section
             aria-label="Langkah sinkronisasi Dinas Sosial"
-            className="rounded-lg bg-[#EFF6FF] border border-[#2563EB]/35 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            className="rounded-xl bg-[#F0F9FF] border border-[#BAE6FD] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
           >
-            <div className="flex items-start gap-3">
-              <Database aria-hidden="true" className="w-5 h-5 text-[#1D4ED8] shrink-0 mt-0.5" />
-              <div>
-                <h2 className="text-sm font-bold text-slate-900">
-                  Data Dinas Sosial belum terhubung
-                </h2>
-                <p className="text-xs text-slate-700 mt-0.5 leading-relaxed">
-                  Tabel di bawah menampilkan {capilStatus?.total_records ?? 0} catatan rujukan Disdukcapil.
-                  {canUpload('DINSOS')
-                    ? ' Sambungkan CSV DTSEN Dinas Sosial untuk mulai mencocokkan penerima bantuan secara otomatis.'
-                    : ' Menunggu Operator Dinas Sosial atau Walidata menyambungkan data DTSEN untuk mulai pencocokan NIK.'}
-                </p>
-              </div>
+            <div className="flex items-center gap-2.5 text-xs text-zinc-800">
+              <Database aria-hidden="true" className="w-4 h-4 text-[#0369A1] shrink-0" />
+              <span>
+                <strong>Disdukcapil terhubung ({capilStatus?.total_records ?? 0} baris).</strong>{' '}
+                {canUpload('DINSOS')
+                  ? 'Sambungkan data DTSEN Dinas Sosial untuk mulai mendeteksi konflik NIK secara otomatis.'
+                  : 'Menunggu data DTSEN Dinas Sosial disambungkan.'}
+              </span>
             </div>
             {canUpload('DINSOS') && (
               <button
                 type="button"
                 onClick={() => onJumpToConnect('DINSOS')}
-                className="min-h-[44px] px-4 py-2 rounded-md bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#1E3A8A] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors"
+                className="h-8 px-3 rounded-lg bg-[#18181B] hover:bg-[#27272A] text-white text-xs font-medium inline-flex items-center gap-1.5 shrink-0"
               >
-                <span>Sambungkan data Dinsos</span>
+                <span>Sambungkan Dinsos</span>
                 <ArrowRight aria-hidden="true" className="w-3.5 h-3.5" />
               </button>
             )}
@@ -624,77 +1184,27 @@ export function VervalDashboardTab({
         capilStatus?.sync_status === 'PENDING_SYNC' && (
           <section
             aria-label="Langkah sinkronisasi Disdukcapil"
-            className="rounded-lg bg-[#EFF6FF] border border-[#2563EB]/35 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            className="rounded-xl bg-[#F0F9FF] border border-[#BAE6FD] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
           >
-            <div className="flex items-start gap-3">
-              <Database aria-hidden="true" className="w-5 h-5 text-[#1D4ED8] shrink-0 mt-0.5" />
-              <div>
-                <h2 className="text-sm font-bold text-slate-900">
-                  Data Disdukcapil belum terhubung
-                </h2>
-                <p className="text-xs text-slate-700 mt-0.5 leading-relaxed">
-                  Tabel di bawah menampilkan {dinsosStatus?.total_records ?? 0} penerima DTSEN Dinas Sosial (duplikat internal sudah diperiksa).
-                  {canUpload('DISDUKCAPIL')
-                    ? ' Sambungkan CSV SIAK Disdukcapil untuk mendeteksi penerima yang sudah meninggal atau pindah keluar secara otomatis.'
-                    : ' Menunggu Operator Disdukcapil atau Walidata mengunggah data SIAK untuk cek status meninggal dan pindah keluar.'}
-                </p>
-              </div>
+            <div className="flex items-center gap-2.5 text-xs text-zinc-800">
+              <Database aria-hidden="true" className="w-4 h-4 text-[#0369A1] shrink-0" />
+              <span>
+                <strong>Dinas Sosial terhubung ({dinsosStatus?.total_records ?? 0} baris).</strong>{' '}
+                {canUpload('DISDUKCAPIL')
+                  ? 'Sambungkan data SIAK Disdukcapil untuk mendeteksi penerima meninggal atau pindah keluar.'
+                  : 'Menunggu data SIAK Disdukcapil disambungkan.'}
+              </span>
             </div>
             {canUpload('DISDUKCAPIL') && (
               <button
                 type="button"
                 onClick={() => onJumpToConnect('DISDUKCAPIL')}
-                className="min-h-[44px] px-4 py-2 rounded-md bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#1E3A8A] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors"
+                className="h-8 px-3 rounded-lg bg-[#18181B] hover:bg-[#27272A] text-white text-xs font-medium inline-flex items-center gap-1.5 shrink-0"
               >
-                <span>Sambungkan data Disdukcapil</span>
+                <span>Sambungkan Disdukcapil</span>
                 <ArrowRight aria-hidden="true" className="w-3.5 h-3.5" />
               </button>
             )}
-          </section>
-        )}
-
-      {data &&
-        effectiveAgency === 'ALL' &&
-        capilStatus?.sync_status !== 'PENDING_SYNC' &&
-        dinsosStatus?.sync_status !== 'PENDING_SYNC' && (
-          <section
-            aria-label="Status Verval Individu Aktif"
-            className="rounded-lg bg-[#ECFDF5] border border-emerald-300 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-          >
-            <div className="flex items-start gap-3">
-              <CheckCircle2 aria-hidden="true" className="w-5 h-5 text-[#047857] shrink-0 mt-0.5" />
-              <div>
-                <h2 className="text-sm font-bold text-[#065F46]">
-                  Verval Individu Dinsos vs Disdukcapil (Kunci NIK) Aktif
-                </h2>
-                <p className="text-xs text-[#065F46] mt-0.5 leading-relaxed">
-                  {allowedViews.includes('WILAYAH')
-                    ? 'Untuk melihat korelasi Dinas PU (drainase), DLH (TPS), Dinas Kesehatan (DBD & stunting), dan sebaran DTSEN per kecamatan, pindah ke tampilan Korelasi Wilayah.'
-                    : 'Pencocokan NIK antara Dinas Sosial dan Disdukcapil berjalan otomatis dengan penyamaran data pribadi sesuai UU PDP.'}
-                </p>
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              {allowedViews.includes('WILAYAH') && (
-                <button
-                  type="button"
-                  onClick={() => onSelectAgency('WILAYAH')}
-                  className="min-h-[42px] px-3.5 py-2 rounded-md bg-[#047857] hover:bg-[#065F46] text-white text-xs font-semibold inline-flex items-center gap-1.5"
-                >
-                  <span>Buka Korelasi Wilayah (15 Kec)</span>
-                  <ArrowRight aria-hidden="true" className="w-3.5 h-3.5" />
-                </button>
-              )}
-              {dinkesStatus?.sync_status === 'PENDING_SYNC' && canUpload('DINKES') && (
-                <button
-                  type="button"
-                  onClick={() => onJumpToConnect('DINKES')}
-                  className="min-h-[42px] px-3.5 py-2 rounded-md bg-white border border-emerald-400 text-[#065F46] hover:bg-emerald-100 text-xs font-semibold"
-                >
-                  Sambungkan Dinkes
-                </button>
-              )}
-            </div>
           </section>
         )}
 
@@ -704,811 +1214,740 @@ export function VervalDashboardTab({
         pendingWilayahOpds.length > 0 && (
           <section
             aria-label="Lengkapi OPD pada Korelasi Wilayah"
-            className="rounded-lg bg-[#EFF6FF] border border-[#2563EB]/35 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            className="rounded-xl bg-[#F6F6F7] border border-zinc-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
           >
-            <div className="flex items-start gap-3">
-              <Database aria-hidden="true" className="w-5 h-5 text-[#1D4ED8] shrink-0 mt-0.5" />
-              <div>
-                <h2 className="text-sm font-bold text-slate-900">
-                  Lengkapi Korelasi 15 Kecamatan ({pendingWilayahOpds.length} OPD belum tersambung)
-                </h2>
-                <p className="text-xs text-slate-700 mt-0.5 leading-relaxed">
-                  OPD belum masuk: {pendingWilayahOpds.map((ag) => ag.short_name).join(', ')}. Setelah masing-masing OPD menyambungkan datanya, seluruh kolom korelasi per kode BPS terisi lengkap.
-                </p>
-              </div>
+            <div className="text-xs text-zinc-700">
+              <strong className="text-zinc-950">
+                {pendingWilayahOpds.length} OPD belum tersambung:
+              </strong>{' '}
+              {pendingWilayahOpds.map((ag) => ag.short_name).join(', ')}.
             </div>
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-1.5 shrink-0">
               {pendingWilayahOpds
                 .filter((ag) => canUpload(ag.code))
                 .slice(0, 2)
-                .map((ag, idx) => (
+                .map((ag) => (
                   <button
                     key={ag.code}
                     type="button"
                     onClick={() => onJumpToConnect(ag.code)}
-                    className={
-                      idx === 0
-                        ? 'min-h-[42px] px-3.5 py-2 rounded-md bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold inline-flex items-center gap-1.5'
-                        : 'min-h-[42px] px-3.5 py-2 rounded-md bg-white border border-[#2563EB]/40 text-[#1E40AF] hover:bg-blue-100 text-xs font-semibold'
-                    }
+                    className="h-8 px-3 rounded-lg bg-white border border-zinc-200 hover:border-zinc-300 text-zinc-900 text-xs font-medium"
                   >
-                    <span>Sambungkan {ag.short_name}</span>
-                    {idx === 0 && <ArrowRight aria-hidden="true" className="w-3.5 h-3.5" />}
+                    Sambungkan {ag.short_name}
                   </button>
                 ))}
-              {currentUser.role === 'WALIDATA' && pendingWilayahOpds.length > 2 && (
-                <button
-                  type="button"
-                  onClick={() => onJumpTab('connector')}
-                  className="min-h-[42px] px-3.5 py-2 rounded-md bg-white border border-slate-300 text-slate-800 hover:bg-slate-100 text-xs font-semibold"
-                >
-                  Lihat Semua OPD
-                </button>
-              )}
             </div>
           </section>
         )}
 
-      {/* 4. Main Content Area: Loading / Clean Empty State / Focused Data Table */}
+      {/* 5. Bottom Full-Width Double-Layer Table Panel */}
       {loading && !data ? (
-        <div role="status" className="sk-panel py-20 text-center text-sm text-slate-600">
-          Memuat data instansi...
+        <div role="status" className="sk-tray">
+          <div className="sk-tray-inner py-16 text-center text-sm text-zinc-600">
+            Memuat data verifikasi instansi...
+          </div>
         </div>
       ) : data && data.sync_status === 'PENDING_SYNC' && data.records.length === 0 ? (
-        <section className="sk-panel border-2 border-dashed border-amber-400 p-8 sm:p-10 text-center space-y-4">
-          <div className="w-12 h-12 rounded-md bg-[#FEF3C7] text-[#92400E] mx-auto flex items-center justify-center">
-            <Clock aria-hidden="true" className="w-6 h-6" />
+        <section aria-label="Status data kosong" className="sk-tray">
+          <div className="px-3 pt-1 pb-2 flex items-center justify-between gap-2">
+            <h2 className="sk-mono-label">{tableSectionLabel}</h2>
+            <span className="font-mono text-[11px] text-zinc-600">0 baris</span>
           </div>
-          {effectiveAgency === 'ALL' ? (
-            <>
-              <div className="max-w-xl mx-auto space-y-1.5">
-                <h2 className="text-base font-bold text-slate-900">
-                  Belum Ada Data Individu yang Masuk ({data.connected_agencies_count}/{data.total_agencies_count} OPD)
-                </h2>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Verval individu mencocokkan penerima bantuan Dinas Sosial dengan status kependudukan Disdukcapil berdasarkan NIK.
-                  Unggah data Disdukcapil dan Dinas Sosial dalam urutan mana saja, sistem akan menyelaraskan kolom dan mendeteksi konflik secara otomatis.
-                </p>
-              </div>
-              <div className="pt-1 flex flex-wrap items-center justify-center gap-2.5">
-                {canUpload('DISDUKCAPIL') && (
-                  <button
-                    type="button"
-                    onClick={() => onJumpToConnect('DISDUKCAPIL')}
-                    className="min-h-[44px] px-4 py-2.5 rounded-md bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold inline-flex items-center gap-2 transition-colors"
-                  >
-                    <Database aria-hidden="true" className="w-4 h-4" />
-                    <span>Sambungkan Disdukcapil (SIAK)</span>
-                    <ArrowRight aria-hidden="true" className="w-4 h-4" />
-                  </button>
-                )}
-                {canUpload('DINSOS') && (
-                  <button
-                    type="button"
-                    onClick={() => onJumpToConnect('DINSOS')}
-                    className={`min-h-[44px] px-4 py-2.5 rounded-md text-xs font-bold inline-flex items-center gap-2 transition-colors ${
-                      canUpload('DISDUKCAPIL')
-                        ? 'bg-white border border-[#2563EB] text-[#1E40AF] hover:bg-[#EFF6FF]'
-                        : 'bg-[#2563EB] hover:bg-[#1D4ED8] text-white'
-                    }`}
-                  >
-                    <Database aria-hidden="true" className="w-4 h-4" />
-                    <span>Sambungkan Dinas Sosial (DTSEN)</span>
-                  </button>
-                )}
-              </div>
-            </>
-          ) : effectiveAgency === 'WILAYAH' ? (
-            <>
-              <div className="max-w-xl mx-auto space-y-1.5">
-                <h2 className="text-base font-bold text-slate-900">
-                  Belum Ada Data Korelasi Wilayah (15 Kecamatan)
-                </h2>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Tampilan ini menyatukan laporan Dinas PU (drainase), DLH (beban TPS), Dinas Kesehatan (DBD &amp; stunting), dan Dinas Sosial per kode BPS Makassar.
-                  Sambungkan data instansi Anda untuk mulai melihat profil 15 kecamatan.
-                </p>
-              </div>
-              <div className="pt-1 flex flex-wrap items-center justify-center gap-2">
-                {(['PU', 'DLH', 'DINKES', 'DINSOS'] as const)
-                  .filter((code) => canUpload(code))
-                  .map((code, idx) => (
-                    <button
-                      key={code}
-                      type="button"
-                      onClick={() => onJumpToConnect(code)}
-                      className={
-                        idx === 0
-                          ? 'min-h-[44px] px-4 py-2.5 rounded-md bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors'
-                          : 'min-h-[44px] px-3.5 py-2.5 rounded-md bg-white border border-[#2563EB]/45 text-[#1E40AF] hover:bg-[#EFF6FF] text-xs font-semibold transition-colors'
-                      }
-                    >
-                      <span>Sambungkan {AGENCY_SHORT_LABEL[code]}</span>
-                    </button>
-                  ))}
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="max-w-lg mx-auto space-y-1.5">
-                <h2 className="text-base font-bold text-slate-900">
-                  Data {selectedAgencyShortTitle} Belum Terhubung (Masih Silo)
-                </h2>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Instansi ini masih menyimpan datanya pada sistem web tersendiri dengan format kolom berbeda.
-                  Gunakan AI Schema Mapping untuk menyelaraskan file CSV atau JSON mentah ke standar Satu Data Makassar tanpa mengubah sistem internal OPD.
-                </p>
-              </div>
-              {canUpload(effectiveAgency) && (
-                <div className="pt-1 flex items-center justify-center">
-                  <button
-                    type="button"
-                    onClick={() => onJumpToConnect(effectiveAgency)}
-                    className="min-h-[44px] px-5 py-2.5 rounded-md bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold inline-flex items-center gap-2 transition-colors"
-                  >
-                    <Database aria-hidden="true" className="w-4 h-4" />
-                    <span>Sambungkan CSV {AGENCY_SHORT_LABEL[effectiveAgency]} via AI</span>
-                    <ArrowRight aria-hidden="true" className="w-4 h-4" />
-                  </button>
+          <div className="sk-tray-inner px-6 py-10 text-center space-y-3.5">
+            <div className="w-10 h-10 rounded-xl bg-zinc-100 border border-zinc-200 text-zinc-600 mx-auto flex items-center justify-center">
+              <Clock aria-hidden="true" className="w-4 h-4" />
+            </div>
+
+            {effectiveAgency === 'ALL' ? (
+              <>
+                <div className="max-w-lg mx-auto space-y-1">
+                  <h3 className="text-sm font-semibold text-zinc-950">
+                    Belum ada data individu masuk ({data.connected_agencies_count}/{data.total_agencies_count} OPD)
+                  </h3>
+                  <p className="text-xs text-zinc-600 leading-relaxed">
+                    Sambungkan data Disdukcapil dan Dinas Sosial untuk memulai pencocokan NIK otomatis antar-instansi.
+                  </p>
                 </div>
-              )}
-            </>
-          )}
+                <div className="pt-1 flex flex-wrap items-center justify-center gap-2">
+                  {canUpload('DISDUKCAPIL') && (
+                    <button
+                      type="button"
+                      onClick={() => onJumpToConnect('DISDUKCAPIL')}
+                      className="h-9 px-4 rounded-lg bg-[#18181B] hover:bg-[#27272A] text-white text-xs font-medium inline-flex items-center gap-1.5"
+                    >
+                      <Database aria-hidden="true" className="w-3.5 h-3.5" />
+                      <span>Sambungkan Disdukcapil</span>
+                    </button>
+                  )}
+                  {canUpload('DINSOS') && (
+                    <button
+                      type="button"
+                      onClick={() => onJumpToConnect('DINSOS')}
+                      className="h-9 px-4 rounded-lg bg-white border border-zinc-200 hover:border-zinc-300 text-zinc-900 text-xs font-medium inline-flex items-center gap-1.5"
+                    >
+                      <Database aria-hidden="true" className="w-3.5 h-3.5 text-[#0369A1]" />
+                      <span>Sambungkan Dinas Sosial</span>
+                    </button>
+                  )}
+                </div>
+              </>
+            ) : effectiveAgency === 'WILAYAH' ? (
+              <>
+                <div className="max-w-lg mx-auto space-y-1">
+                  <h3 className="text-sm font-semibold text-zinc-950">
+                    Belum ada data korelasi 15 kecamatan
+                  </h3>
+                  <p className="text-xs text-zinc-600 leading-relaxed">
+                    Sambungkan data Dinas PU, DLH, Dinas Kesehatan, atau Dinas Sosial untuk melihat perbandingan wilayah per kode BPS.
+                  </p>
+                </div>
+                <div className="pt-1 flex flex-wrap items-center justify-center gap-2">
+                  {(['PU', 'DLH', 'DINKES', 'DINSOS'] as const)
+                    .filter((code) => canUpload(code))
+                    .map((code, idx) => (
+                      <button
+                        key={code}
+                        type="button"
+                        onClick={() => onJumpToConnect(code)}
+                        className={
+                          idx === 0
+                            ? 'h-9 px-4 rounded-lg bg-[#18181B] hover:bg-[#27272A] text-white text-xs font-medium'
+                            : 'h-9 px-3.5 rounded-lg bg-white border border-zinc-200 hover:border-zinc-300 text-zinc-900 text-xs font-medium'
+                        }
+                      >
+                        Sambungkan {AGENCY_SHORT_LABEL[code]}
+                      </button>
+                    ))}
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="max-w-md mx-auto space-y-1">
+                  <h3 className="text-sm font-semibold text-zinc-950">
+                    Data {selectedAgencyShortTitle} belum terhubung
+                  </h3>
+                  <p className="text-xs text-zinc-600 leading-relaxed">
+                    Unggah file CSV atau JSON mentah instansi ini melalui AI Schema Mapping untuk menyelaraskan kolom secara otomatis.
+                  </p>
+                </div>
+                {canUpload(effectiveAgency) && (
+                  <div className="pt-1 flex items-center justify-center">
+                    <button
+                      type="button"
+                      onClick={() => onJumpToConnect(effectiveAgency)}
+                      className="h-9 px-4 rounded-lg bg-[#18181B] hover:bg-[#27272A] text-white text-xs font-medium inline-flex items-center gap-1.5"
+                    >
+                      <Database aria-hidden="true" className="w-3.5 h-3.5" />
+                      <span>Sambungkan {AGENCY_SHORT_LABEL[effectiveAgency]}</span>
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
         </section>
       ) : data ? (
-        <section aria-label="Tabel data verifikasi instansi" className="sk-panel overflow-hidden">
-          {/* Table Toolbar: Filter Buttons + Labeled Search */}
-          <div className="px-4 sm:px-5 py-3.5 border-b border-[var(--sk-border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter status baris">
-              <Filter aria-hidden="true" className="w-3.5 h-3.5 text-slate-600 mr-1" />
-              {(
-                [
-                  { key: 'ALL', label: `Semua (${bucketCounts.ALL})` },
-                  ...(bucketCounts.BERMASALAH > 0
-                    ? [{ key: 'BERMASALAH', label: `Bermasalah (${bucketCounts.BERMASALAH})` }]
-                    : []),
-                  ...(bucketCounts.PRIORITAS > 0
-                    ? [{ key: 'PRIORITAS', label: `Prioritas (${bucketCounts.PRIORITAS})` }]
-                    : []),
-                  { key: 'VALID', label: `Valid / Normal (${bucketCounts.VALID})` },
-                ] as { key: string; label: string }[]
-              ).map((tab) => (
+        <section aria-label="Tabel data verifikasi instansi" className="sk-tray">
+          <div className="px-3 pt-1 pb-2 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="sk-mono-label">{tableSectionLabel}</h2>
+              {filteredKecProfile && (
                 <button
-                  key={tab.key}
                   type="button"
-                  aria-pressed={bucketFilter === tab.key}
-                  onClick={() => setBucketFilter(tab.key)}
-                  className={`min-h-[38px] px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
-                    bucketFilter === tab.key
-                      ? 'bg-[#1E3A8A] text-[#FACC15]'
-                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                  }`}
+                  onClick={() => setKecamatanFilter(null)}
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#F0F9FF] border border-[#BAE6FD] text-[11px] font-medium text-[#0369A1] hover:bg-[#E0F2FE]"
                 >
-                  {tab.label}
+                  <span>Kec. {filteredKecProfile.kecamatan_name}</span>
+                  <X aria-hidden="true" className="w-3 h-3" />
                 </button>
-              ))}
+              )}
             </div>
 
-            <div className="relative w-full sm:w-64">
-              <label htmlFor="verval-search" className="sr-only">
-                Cari nama warga, NIK, kecamatan, atau kode aset
-              </label>
-              <Search
-                aria-hidden="true"
-                className="w-3.5 h-3.5 text-slate-600 absolute left-3 top-1/2 -translate-y-1/2"
-              />
-              <input
-                id="verval-search"
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari nama, kecamatan, kode..."
-                className="w-full min-h-[40px] pl-8 pr-3 py-1.5 rounded-md border border-[var(--sk-border)] text-xs text-slate-900 placeholder:text-slate-600 bg-white"
-              />
+            <div className="flex flex-wrap items-center gap-2">
+              <div
+                className="inline-flex items-center bg-[#ECECEF] p-0.5 rounded-lg"
+                role="group"
+                aria-label="Filter status baris"
+              >
+                {(
+                  [
+                    { key: 'ALL', label: `Semua (${bucketCounts.ALL})` },
+                    ...(bucketCounts.BERMASALAH > 0
+                      ? [{ key: 'BERMASALAH', label: `Bermasalah (${bucketCounts.BERMASALAH})` }]
+                      : []),
+                    ...(bucketCounts.PRIORITAS > 0
+                      ? [{ key: 'PRIORITAS', label: `Prioritas (${bucketCounts.PRIORITAS})` }]
+                      : []),
+                    { key: 'VALID', label: `Valid (${bucketCounts.VALID})` },
+                  ] as { key: string; label: string }[]
+                ).map((tab) => (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    aria-pressed={bucketFilter === tab.key}
+                    onClick={() => setBucketFilter(tab.key)}
+                    className={`h-7 px-2.5 rounded-md text-[11px] font-medium transition-colors ${
+                      bucketFilter === tab.key
+                        ? 'bg-white text-zinc-950 shadow-[var(--sk-shadow-card)]'
+                        : 'text-zinc-600 hover:text-zinc-950'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="relative w-full sm:w-56">
+                <label htmlFor="verval-search" className="sr-only">
+                  Cari nama warga, NIK, kecamatan, atau kode aset
+                </label>
+                <Search
+                  aria-hidden="true"
+                  className="w-3.5 h-3.5 text-zinc-500 absolute left-2.5 top-1/2 -translate-y-1/2"
+                />
+                <input
+                  id="verval-search"
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Cari nama, wilayah, kode..."
+                  className="w-full h-8 pl-8 pr-3 rounded-lg border border-zinc-200 text-xs text-zinc-900 placeholder:text-zinc-500 bg-white"
+                />
+              </div>
             </div>
           </div>
 
-          {/* Focused Table Per Dropdown Mode */}
-          <div className="overflow-x-auto">
-            {effectiveAgency === 'ALL' && (
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="bg-[var(--sk-surface-muted)] border-b border-[var(--sk-border)] text-slate-700 font-semibold">
-                    <th scope="col" className="py-3 px-4">Warga &amp; NIK</th>
-                    <th scope="col" className="py-3 px-4">Wilayah</th>
-                    <th scope="col" className="py-3 px-4">Dinas Sosial (DTSEN)</th>
-                    <th scope="col" className="py-3 px-4">Disdukcapil (SIAK)</th>
-                    <th scope="col" className="py-3 px-4">Status Pencocokan</th>
-                    <th scope="col" className="py-3 px-4 text-right">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--sk-border-subtle)] bg-white">
-                  {filteredRecords.map((row) => {
-                    const hasOpenConflict = row.conflict?.resolution_status === 'OPEN';
-                    const isExpanded = expandedRowId === row.id;
-                    const spellingDiff =
-                      row.dinsos_name && row.capil_name && row.dinsos_name !== row.capil_name;
-                    const leftAccent =
-                      row.verdict === 'SALAH_SASARAN'
-                        ? 'border-l-[3px] border-l-[#B91C1C]'
-                        : row.verdict === 'DUPLIKAT'
-                          ? 'border-l-[3px] border-l-[#C2410C]'
-                          : 'border-l-[3px] border-l-transparent';
-                    return (
-                      <Fragment key={row.id}>
-                        <tr className={`hover:bg-[#F8FAFC] transition-colors ${leftAccent}`}>
-                          <td className="py-3 px-4">
-                            <div className="font-semibold text-slate-900">{row.entity_name}</div>
-                            <div className="font-mono sk-tabular text-[11px] text-slate-600">
-                              {row.entity_id}
-                            </div>
-                            {spellingDiff && (
-                              <div className="text-[11px] text-[#1D4ED8] mt-0.5">
-                                SIAK: {row.capil_name}
+          <div className="sk-tray-inner overflow-hidden">
+            <div className="overflow-x-auto">
+              {effectiveAgency === 'ALL' && (
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="bg-[#FAFAFB] border-b border-zinc-200/80 font-mono text-[11px] uppercase tracking-wide text-zinc-600">
+                      <th scope="col" className="py-3 px-4 font-medium">Warga &amp; NIK</th>
+                      <th scope="col" className="py-3 px-4 font-medium">Wilayah</th>
+                      <th scope="col" className="py-3 px-4 font-medium">Dinas Sosial</th>
+                      <th scope="col" className="py-3 px-4 font-medium">Disdukcapil</th>
+                      <th scope="col" className="py-3 px-4 font-medium">Status</th>
+                      <th scope="col" className="py-3 px-4 font-medium text-right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-zinc-100 bg-white">
+                    {filteredRecords.map((row) => {
+                      const hasOpenConflict = row.conflict?.resolution_status === 'OPEN';
+                      const isExpanded = expandedRowId === row.id;
+                      const spellingDiff =
+                        row.dinsos_name && row.capil_name && row.dinsos_name !== row.capil_name;
+                      return (
+                        <Fragment key={row.id}>
+                          <tr className="hover:bg-zinc-50/80 transition-colors">
+                            <td className="py-3.5 px-4">
+                              <div className="font-medium text-zinc-950">{row.entity_name}</div>
+                              <div className="font-mono sk-tabular text-[11px] text-zinc-600 mt-0.5">
+                                {row.entity_id}
                               </div>
-                            )}
-                          </td>
-                          <td className="py-3 px-4">
-                            <div className="font-medium text-slate-900">Kec. {row.kecamatan_name}</div>
-                            <div className="text-[11px] text-slate-600">Kel. {row.kelurahan_name}</div>
-                          </td>
-                          <td className="py-3 px-4">
-                            {row.dinsos_status ? (
-                              <>
-                                <div className="font-medium text-slate-900">{row.dinsos_program}</div>
-                                <div className="text-[11px] text-slate-600">{row.dinsos_status}</div>
-                              </>
-                            ) : (
-                              <span className="text-xs text-slate-600">{row.dinsos_program}</span>
-                            )}
-                          </td>
-                          <td className="py-3 px-4">
-                            <div>{renderCapilStatusText(row.capil_status)}</div>
-                            {row.capil_notes && (
-                              <div
-                                className="text-[11px] text-slate-600 mt-0.5 max-w-[240px] truncate"
-                                title={row.capil_notes}
-                              >
-                                {row.capil_notes}
-                              </div>
-                            )}
-                          </td>
-                          <td className="py-3 px-4">
-                            <div>{renderVerdictBadge(row)}</div>
-                            {row.ai_similarity !== null && row.ai_similarity !== undefined && (
-                              <div className="text-[11px] text-slate-600 mt-0.5 font-mono sk-tabular">
-                                Skor cocok {row.ai_similarity}%
-                              </div>
-                            )}
-                          </td>
-                          <td className="py-3 px-4 text-right whitespace-nowrap">
-                            {hasOpenConflict && row.conflict ? (
-                              <div className="inline-flex items-center gap-1.5">
-                                {canResolveThisConflict(row.conflict) && (
+                              {spellingDiff && (
+                                <div className="text-[11px] text-[#0369A1] mt-0.5">
+                                  SIAK: {row.capil_name}
+                                </div>
+                              )}
+                            </td>
+                            <td className="py-3.5 px-4">
+                              <div className="text-zinc-900">Kec. {row.kecamatan_name}</div>
+                              <div className="text-[11px] text-zinc-600">Kel. {row.kelurahan_name}</div>
+                            </td>
+                            <td className="py-3.5 px-4">
+                              {row.dinsos_status ? (
+                                <>
+                                  <div className="text-zinc-900">{row.dinsos_program}</div>
+                                  <div className="text-[11px] text-zinc-600">{row.dinsos_status}</div>
+                                </>
+                              ) : (
+                                <span className="text-xs text-zinc-600">{row.dinsos_program}</span>
+                              )}
+                            </td>
+                            <td className="py-3.5 px-4">
+                              <div>{renderCapilStatusText(row.capil_status)}</div>
+                              {row.capil_notes && (
+                                <div
+                                  className="text-[11px] text-zinc-600 mt-0.5 max-w-[220px] truncate"
+                                  title={row.capil_notes}
+                                >
+                                  {row.capil_notes}
+                                </div>
+                              )}
+                            </td>
+                            <td className="py-3.5 px-4">
+                              <div>{renderVerdictBadge(row)}</div>
+                              {row.ai_similarity !== null && row.ai_similarity !== undefined && (
+                                <div className="text-[11px] text-zinc-600 mt-0.5 font-mono sk-tabular">
+                                  Cocok {row.ai_similarity}%
+                                </div>
+                              )}
+                            </td>
+                            <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                              {hasOpenConflict && row.conflict ? (
+                                <div className="inline-flex items-center gap-1.5">
+                                  {canResolveThisConflict(row.conflict) && (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleResolveConflict(row.conflict!, 'VERIFIED_SYNCED')}
+                                      disabled={busyConflictId === row.conflict.id}
+                                      className="h-8 px-3 rounded-lg bg-[#18181B] hover:bg-[#27272A] text-white text-xs font-medium disabled:opacity-50 transition-colors"
+                                    >
+                                      {busyConflictId === row.conflict.id ? 'Menyimpan...' : 'Sinkronkan'}
+                                    </button>
+                                  )}
                                   <button
                                     type="button"
-                                    onClick={() => handleResolveConflict(row.conflict!, 'VERIFIED_SYNCED')}
-                                    disabled={busyConflictId === row.conflict.id}
-                                    className="min-h-[36px] px-3 py-1.5 rounded-md bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#1E3A8A] text-white text-xs font-semibold disabled:opacity-50 transition-colors"
+                                    aria-expanded={isExpanded}
+                                    onClick={() => setExpandedRowId(isExpanded ? null : row.id)}
+                                    className="h-8 px-2.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-800 text-xs font-medium inline-flex items-center gap-1"
                                   >
-                                    {busyConflictId === row.conflict.id ? 'Menyimpan...' : 'Sinkronkan'}
+                                    <span>Detail</span>
+                                    {isExpanded ? (
+                                      <ChevronUp aria-hidden="true" className="w-3.5 h-3.5" />
+                                    ) : (
+                                      <ChevronDown aria-hidden="true" className="w-3.5 h-3.5" />
+                                    )}
                                   </button>
-                                )}
+                                </div>
+                              ) : row.conflict ? (
                                 <button
                                   type="button"
                                   aria-expanded={isExpanded}
                                   onClick={() => setExpandedRowId(isExpanded ? null : row.id)}
-                                  className="min-h-[36px] px-2.5 py-1.5 rounded-md border border-[var(--sk-border)] bg-white hover:bg-slate-100 text-slate-800 text-xs font-medium inline-flex items-center gap-1"
+                                  className="h-8 px-2.5 rounded-lg border border-zinc-200 text-xs text-zinc-700 hover:bg-zinc-50"
                                 >
-                                  <span>Detail</span>
-                                  {isExpanded ? (
-                                    <ChevronUp aria-hidden="true" className="w-3.5 h-3.5" />
-                                  ) : (
-                                    <ChevronDown aria-hidden="true" className="w-3.5 h-3.5" />
-                                  )}
+                                  {isExpanded ? 'Tutup' : 'Riwayat'}
                                 </button>
-                              </div>
-                            ) : row.conflict ? (
-                              <button
-                                type="button"
-                                aria-expanded={isExpanded}
-                                onClick={() => setExpandedRowId(isExpanded ? null : row.id)}
-                                className="min-h-[36px] px-3 py-1.5 rounded-md border border-[var(--sk-border)] text-xs text-slate-700 hover:bg-slate-100"
-                              >
-                                {isExpanded ? 'Tutup' : 'Riwayat'}
-                              </button>
-                            ) : (
-                              <span className="text-xs text-slate-600">-</span>
-                            )}
-                          </td>
-                        </tr>
-
-                        {/* Expandable AI Comparison Drawer */}
-                        {isExpanded && row.conflict && (
-                          <tr className="bg-[var(--sk-surface-muted)]">
-                            <td colSpan={6} className="p-4">
-                              <div className="bg-white rounded-lg border border-[#2563EB]/40 p-4 space-y-3">
-                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                  <div className="flex items-center gap-2">
-                                    <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-900 text-white">
-                                      {row.conflict.conflict_code}
-                                    </span>
-                                    <span className="text-xs font-bold text-slate-900">
-                                      Perbandingan Data Lintas-OPD
-                                    </span>
-                                  </div>
-                                  <span className="sk-tabular text-xs font-semibold text-[#1E40AF] bg-[#EFF6FF] px-2.5 py-0.5 rounded border border-blue-200">
-                                    Kemiripan Identitas AI: {Math.round(row.conflict.similarity_score * 100)}%
-                                  </span>
-                                </div>
-
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                  <div className="p-3 rounded-md bg-[var(--sk-surface-muted)] border border-[var(--sk-border)] space-y-1">
-                                    <div className="text-xs font-bold text-[#1D4ED8]">
-                                      {String(row.conflict.record_a?.agency || row.conflict.agency_a_code)}
-                                    </div>
-                                    {Object.entries(row.conflict.record_a || {})
-                                      .filter(([k]) => k !== 'agency' && k !== 'entity_name_demo')
-                                      .map(([k, v]) => (
-                                        <div key={k} className="flex justify-between gap-2 text-xs">
-                                          <span className="text-slate-600">{k.replace(/_/g, ' ')}</span>
-                                          <span className="font-medium text-slate-900 text-right">
-                                            {String(v)}
-                                          </span>
-                                        </div>
-                                      ))}
-                                  </div>
-                                  <div className="p-3 rounded-md bg-[var(--sk-surface-muted)] border border-[var(--sk-border)] space-y-1">
-                                    <div className="text-xs font-bold text-[#047857]">
-                                      {String(row.conflict.record_b?.agency || row.conflict.agency_b_code)}
-                                    </div>
-                                    {Object.entries(row.conflict.record_b || {})
-                                      .filter(([k]) => k !== 'agency' && k !== 'entity_name_demo')
-                                      .map(([k, v]) => (
-                                        <div key={k} className="flex justify-between gap-2 text-xs">
-                                          <span className="text-slate-600">{k.replace(/_/g, ' ')}</span>
-                                          <span className="font-medium text-slate-900 text-right">
-                                            {String(v)}
-                                          </span>
-                                        </div>
-                                      ))}
-                                  </div>
-                                </div>
-
-                                {row.conflict.ai_explanation && (
-                                  <div className="text-xs text-slate-800 bg-[#EFF6FF] border border-blue-200 rounded-md px-3 py-2">
-                                    <strong>Analisis AI:</strong> {row.conflict.ai_explanation}
-                                  </div>
-                                )}
-
-                                {row.conflict.resolution_status === 'OPEN' &&
-                                canResolveThisConflict(row.conflict) ? (
-                                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1">
-                                    <label htmlFor={`steward-note-${row.id}`} className="sr-only">
-                                      Catatan Walidata
-                                    </label>
-                                    <input
-                                      id={`steward-note-${row.id}`}
-                                      type="text"
-                                      value={stewardNote}
-                                      onChange={(e) => setStewardNote(e.target.value)}
-                                      placeholder="Catatan Walidata (opsional)..."
-                                      className="flex-1 min-h-[40px] px-3 py-1.5 rounded-md border border-[var(--sk-border)] text-xs text-slate-900 placeholder:text-slate-600"
-                                    />
-                                    <div className="flex flex-wrap items-center gap-1.5">
-                                      <button
-                                        type="button"
-                                        onClick={() => handleResolveConflict(row.conflict!, 'VERIFIED_SYNCED')}
-                                        disabled={busyConflictId === row.conflict.id}
-                                        className="min-h-[40px] px-3 py-1.5 rounded-md bg-[#047857] hover:bg-[#065F46] text-white text-xs font-semibold inline-flex items-center gap-1"
-                                      >
-                                        <CheckCircle2 aria-hidden="true" className="w-3.5 h-3.5" />
-                                        <span>Sinkronkan Status</span>
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={() => handleResolveConflict(row.conflict!, 'SENT_TO_OPD')}
-                                        disabled={busyConflictId === row.conflict.id}
-                                        className="min-h-[40px] px-3 py-1.5 rounded-md bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold inline-flex items-center gap-1"
-                                      >
-                                        <Send aria-hidden="true" className="w-3.5 h-3.5" />
-                                        <span>Kirim ke OPD</span>
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={() => handleResolveConflict(row.conflict!, 'DISMISSED')}
-                                        disabled={busyConflictId === row.conflict.id}
-                                        className="min-h-[40px] px-3 py-1.5 rounded-md border border-[var(--sk-border)] bg-white hover:bg-slate-100 text-slate-800 text-xs font-medium inline-flex items-center gap-1"
-                                      >
-                                        <XCircle aria-hidden="true" className="w-3.5 h-3.5" />
-                                        <span>Abaikan</span>
-                                      </button>
-                                    </div>
-                                  </div>
-                                ) : (
-                                  <div className="text-xs text-[#065F46] font-medium">
-                                    Status: <strong>{row.conflict.resolution_status}</strong> | Catatan:{' '}
-                                    {row.conflict.steward_note || '-'}
-                                  </div>
-                                )}
-                              </div>
+                              ) : (
+                                <span className="text-xs text-zinc-500">-</span>
+                              )}
                             </td>
                           </tr>
-                        )}
-                      </Fragment>
-                    );
-                  })}
-                </tbody>
-              </table>
-            )}
 
-            {effectiveAgency === 'WILAYAH' && (
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="bg-[var(--sk-surface-muted)] border-b border-[var(--sk-border)] text-slate-700 font-semibold">
-                    <th scope="col" className="py-3 px-4">Kecamatan (Kode BPS)</th>
-                    <th scope="col" className="py-3 px-4">Dinas PU (Drainase)</th>
-                    <th scope="col" className="py-3 px-4">DLH (Beban TPS)</th>
-                    <th scope="col" className="py-3 px-4">Dinkes (DBD &amp; Stunting)</th>
-                    <th scope="col" className="py-3 px-4">Dinsos (DTSEN &amp; Konflik)</th>
-                    <th scope="col" className="py-3 px-4 text-right">Prioritas Wilayah</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--sk-border-subtle)] bg-white">
-                  {filteredRecords.map((row) => (
-                    <tr
-                      key={row.id}
-                      className={`hover:bg-[#F8FAFC] transition-colors ${
-                        row.risk_level === 'KRITIS'
-                          ? 'border-l-[3px] border-l-[#B91C1C]'
-                          : row.risk_level === 'TINGGI'
-                            ? 'border-l-[3px] border-l-[#C2410C]'
-                            : 'border-l-[3px] border-l-transparent'
-                      }`}
-                    >
-                      <td className="py-3 px-4 whitespace-nowrap">
-                        <div className="font-semibold text-slate-900">{row.entity_name}</div>
-                        <div className="font-mono sk-tabular text-[11px] text-slate-600">
-                          BPS {row.kecamatan_code} ({row.kelurahan_name})
-                        </div>
-                      </td>
-                      <td className="py-3 px-4">
-                        <span
-                          className={
-                            row.pu_severity === 'SILO' ? 'text-slate-600' : 'text-slate-800'
-                          }
-                        >
-                          {row.pu_summary}
-                        </span>
-                      </td>
-                      <td className="py-3 px-4">
-                        <span
-                          className={
-                            row.dlh_severity === 'SILO' ? 'text-slate-600' : 'text-slate-800'
-                          }
-                        >
-                          {row.dlh_summary}
-                        </span>
-                      </td>
-                      <td className="py-3 px-4">
-                        <span
-                          className={
-                            row.dinkes_severity === 'SILO'
-                              ? 'text-slate-600'
-                              : 'text-slate-800'
-                          }
-                        >
-                          {row.dinkes_summary}
-                        </span>
-                      </td>
-                      <td className="py-3 px-4">
-                        <span
-                          className={
-                            (row.dinsos_summary || '').includes('Belum')
-                              ? 'text-slate-600'
-                              : 'text-slate-800'
-                          }
-                        >
-                          {row.dinsos_summary}
-                        </span>
-                      </td>
-                      <td className="py-3 px-4 text-right whitespace-nowrap">
-                        <div className="inline-flex items-center gap-2">
-                          {row.risk_level === 'BELUM' ? (
-                            <span className="text-xs text-slate-600">Belum ada data</span>
-                          ) : (
-                            <span
-                              className={`sk-tabular text-[11px] font-semibold px-2 py-0.5 rounded ${
-                                RISK_LEVEL_BADGE[row.risk_level || 'SEDANG'] ||
-                                'bg-slate-100 text-slate-800'
-                              }`}
-                            >
-                              {row.compound_risk_score} ({formatHumanLabel(row.risk_level)})
-                            </span>
+                          {isExpanded && row.conflict && (
+                            <tr className="bg-[#FAFAFB]">
+                              <td colSpan={6} className="p-4">
+                                <div className="bg-white rounded-xl border border-zinc-200 p-4 space-y-3">
+                                  <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <div className="flex items-center gap-2">
+                                      <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#18181B] text-white">
+                                        {row.conflict.conflict_code}
+                                      </span>
+                                      <span className="text-xs font-semibold text-zinc-950">
+                                        Perbandingan Data Lintas-OPD
+                                      </span>
+                                    </div>
+                                    <span className="font-mono sk-tabular text-[11px] font-medium text-[#0369A1] bg-[#F0F9FF] px-2.5 py-0.5 rounded-md border border-[#BAE6FD]">
+                                      Kemiripan AI: {Math.round(row.conflict.similarity_score * 100)}%
+                                    </span>
+                                  </div>
+
+                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                    <div className="p-3 rounded-lg bg-[#FAFAFB] border border-zinc-200/80 space-y-1">
+                                      <div className="text-xs font-semibold text-zinc-950">
+                                        {String(row.conflict.record_a?.agency || row.conflict.agency_a_code)}
+                                      </div>
+                                      {Object.entries(row.conflict.record_a || {})
+                                        .filter(([k]) => k !== 'agency' && k !== 'entity_name_demo')
+                                        .map(([k, v]) => (
+                                          <div key={k} className="flex justify-between gap-2 text-xs">
+                                            <span className="text-zinc-600">{k.replace(/_/g, ' ')}</span>
+                                            <span className="font-medium text-zinc-900 text-right">
+                                              {String(v)}
+                                            </span>
+                                          </div>
+                                        ))}
+                                    </div>
+                                    <div className="p-3 rounded-lg bg-[#FAFAFB] border border-zinc-200/80 space-y-1">
+                                      <div className="text-xs font-semibold text-zinc-950">
+                                        {String(row.conflict.record_b?.agency || row.conflict.agency_b_code)}
+                                      </div>
+                                      {Object.entries(row.conflict.record_b || {})
+                                        .filter(([k]) => k !== 'agency' && k !== 'entity_name_demo')
+                                        .map(([k, v]) => (
+                                          <div key={k} className="flex justify-between gap-2 text-xs">
+                                            <span className="text-zinc-600">{k.replace(/_/g, ' ')}</span>
+                                            <span className="font-medium text-zinc-900 text-right">
+                                              {String(v)}
+                                            </span>
+                                          </div>
+                                        ))}
+                                    </div>
+                                  </div>
+
+                                  {row.conflict.ai_explanation && (
+                                    <div className="text-xs text-zinc-800 bg-[#F0F9FF] border border-[#BAE6FD] rounded-lg px-3 py-2">
+                                      <strong>Analisis AI:</strong> {row.conflict.ai_explanation}
+                                    </div>
+                                  )}
+
+                                  {row.conflict.resolution_status === 'OPEN' &&
+                                  canResolveThisConflict(row.conflict) ? (
+                                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1">
+                                      <label htmlFor={`steward-note-${row.id}`} className="sr-only">
+                                        Catatan Walidata
+                                      </label>
+                                      <input
+                                        id={`steward-note-${row.id}`}
+                                        type="text"
+                                        value={stewardNote}
+                                        onChange={(e) => setStewardNote(e.target.value)}
+                                        placeholder="Catatan Walidata (opsional)..."
+                                        className="flex-1 h-9 px-3 rounded-lg border border-zinc-200 text-xs text-zinc-900 placeholder:text-zinc-500"
+                                      />
+                                      <div className="flex flex-wrap items-center gap-1.5">
+                                        <button
+                                          type="button"
+                                          onClick={() => handleResolveConflict(row.conflict!, 'VERIFIED_SYNCED')}
+                                          disabled={busyConflictId === row.conflict.id}
+                                          className="h-9 px-3 rounded-lg bg-[#18181B] hover:bg-[#27272A] text-white text-xs font-medium inline-flex items-center gap-1"
+                                        >
+                                          <CheckCircle2 aria-hidden="true" className="w-3.5 h-3.5" />
+                                          <span>Sinkronkan</span>
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => handleResolveConflict(row.conflict!, 'SENT_TO_OPD')}
+                                          disabled={busyConflictId === row.conflict.id}
+                                          className="h-9 px-3 rounded-lg bg-[#0369A1] hover:bg-[#075985] text-white text-xs font-medium inline-flex items-center gap-1"
+                                        >
+                                          <Send aria-hidden="true" className="w-3.5 h-3.5" />
+                                          <span>Kirim ke OPD</span>
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => handleResolveConflict(row.conflict!, 'DISMISSED')}
+                                          disabled={busyConflictId === row.conflict.id}
+                                          className="h-9 px-3 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-800 text-xs font-medium inline-flex items-center gap-1"
+                                        >
+                                          <XCircle aria-hidden="true" className="w-3.5 h-3.5" />
+                                          <span>Abaikan</span>
+                                        </button>
+                                      </div>
+                                    </div>
+                                  ) : (
+                                    <div className="text-xs text-[#065F46] font-medium">
+                                      Status: <strong>{row.conflict.resolution_status}</strong> | Catatan:{' '}
+                                      {row.conflict.steward_note || '-'}
+                                    </div>
+                                  )}
+                                </div>
+                              </td>
+                            </tr>
                           )}
-                          <button
-                            type="button"
-                            onClick={() => onJumpTab('map')}
-                            className="min-h-[34px] px-2.5 py-1 rounded-md border border-[var(--sk-border)] bg-white hover:bg-[#EFF6FF] text-[#1D4ED8] text-xs font-semibold inline-flex items-center gap-1"
-                          >
-                            <MapPin aria-hidden="true" className="w-3 h-3" />
-                            <span>Peta</span>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
+                        </Fragment>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              )}
 
-            {effectiveAgency === 'DISDUKCAPIL' && (
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="bg-[var(--sk-surface-muted)] border-b border-[var(--sk-border)] text-slate-700 font-semibold">
-                    <th scope="col" className="py-3 px-4">NIK</th>
-                    <th scope="col" className="py-3 px-4">Nama Lengkap</th>
-                    <th scope="col" className="py-3 px-4">Kecamatan / Kelurahan</th>
-                    <th scope="col" className="py-3 px-4">Status SIAK</th>
-                    <th scope="col" className="py-3 px-4">Catatan Dokumen (Akta / SKPWNI)</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--sk-border-subtle)]">
-                  {filteredRecords.map((row) => (
-                    <tr key={row.id} className="hover:bg-slate-50">
-                      <td className="py-3 px-4 font-mono sk-tabular text-slate-800">{row.entity_id}</td>
-                      <td className="py-3 px-4 font-bold text-slate-900">{row.entity_name}</td>
-                      <td className="py-3 px-4">
-                        <span className="font-semibold text-slate-900">Kec. {row.kecamatan_name}</span>
-                        <span className="text-slate-600">, Kel. {row.kelurahan_name}</span>
-                      </td>
-                      <td className="py-3 px-4">{renderCapilStatusText(row.status_label)}</td>
-                      <td className="py-3 px-4 text-slate-700">{row.notes}</td>
+              {effectiveAgency === 'WILAYAH' && (
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="bg-[#FAFAFB] border-b border-zinc-200/80 font-mono text-[11px] uppercase tracking-wide text-zinc-600">
+                      <th scope="col" className="py-3 px-4 font-medium">Kecamatan</th>
+                      <th scope="col" className="py-3 px-4 font-medium">Dinas PU</th>
+                      <th scope="col" className="py-3 px-4 font-medium">DLH</th>
+                      <th scope="col" className="py-3 px-4 font-medium">Dinkes</th>
+                      <th scope="col" className="py-3 px-4 font-medium">Dinsos</th>
+                      <th scope="col" className="py-3 px-4 font-medium text-right">Prioritas</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-
-            {effectiveAgency === 'DINSOS' && (
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="bg-[var(--sk-surface-muted)] border-b border-[var(--sk-border)] text-slate-700 font-semibold">
-                    <th scope="col" className="py-3 px-4">NIK</th>
-                    <th scope="col" className="py-3 px-4">Nama Kepala KK</th>
-                    <th scope="col" className="py-3 px-4">Kecamatan / Kelurahan</th>
-                    <th scope="col" className="py-3 px-4">Program &amp; Desil DTSEN</th>
-                    <th scope="col" className="py-3 px-4">Status Bansos</th>
-                    <th scope="col" className="py-3 px-4 text-right">Cek Silang AI</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--sk-border-subtle)]">
-                  {filteredRecords.map((row) => (
-                    <tr key={row.id} className="hover:bg-slate-50">
-                      <td className="py-3 px-4 font-mono sk-tabular text-slate-800">{row.entity_id}</td>
-                      <td className="py-3 px-4 font-bold text-slate-900">{row.entity_name}</td>
-                      <td className="py-3 px-4">
-                        <span className="font-semibold text-slate-900">Kec. {row.kecamatan_name}</span>
-                        <span className="text-slate-600">, Kel. {row.kelurahan_name}</span>
-                      </td>
-                      <td className="py-3 px-4 font-semibold text-slate-900">{row.indicator_name}</td>
-                      <td className="py-3 px-4">
-                        <span
-                          className={`inline-block px-2 py-0.5 rounded text-[11px] font-semibold ${
-                            (row.status_label || '').toUpperCase().includes('NONAKTIF') ||
-                            (row.status_label || '').toUpperCase().includes('DIGABUNGKAN')
-                              ? 'bg-slate-100 text-slate-700'
-                              : 'bg-[#EFF6FF] text-[#1E40AF]'
-                          }`}
-                        >
-                          {row.status_label}
-                        </span>
-                      </td>
-                      <td className="py-3 px-4 text-right">
-                        {row.conflict?.resolution_status === 'OPEN' ? (
-                          <button
-                            type="button"
-                            onClick={() => onSelectAgency('ALL')}
-                            className="min-h-[34px] px-2.5 py-1 rounded-md bg-[#FFE4E6] hover:bg-rose-200 text-[#9F1239] text-xs font-bold"
-                          >
-                            {row.conflict.conflict_type === 'STATUS_MISMATCH'
-                              ? 'Lihat Konflik Capil'
-                              : 'Lihat Duplikat'}
-                          </button>
-                        ) : row.conflict ? (
-                          <span className="text-xs font-semibold text-[#065F46]">Tersinkron</span>
-                        ) : (
-                          <span className="text-xs text-[#047857] font-semibold">Aman</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-
-            {effectiveAgency === 'DINKES' && (
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="bg-[var(--sk-surface-muted)] border-b border-[var(--sk-border)] text-slate-700 font-semibold">
-                    <th scope="col" className="py-3 px-4">Puskesmas / Faskes</th>
-                    <th scope="col" className="py-3 px-4">Kecamatan / Kelurahan</th>
-                    <th scope="col" className="py-3 px-4 text-center">Kasus DBD</th>
-                    <th scope="col" className="py-3 px-4 text-center">Kasus Diare</th>
-                    <th scope="col" className="py-3 px-4">Kewaspadaan</th>
-                    <th scope="col" className="py-3 px-4">Catatan Lapangan &amp; Stunting</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--sk-border-subtle)]">
-                  {filteredRecords.map((row) => (
-                    <tr key={row.id} className="hover:bg-slate-50">
-                      <td className="py-3 px-4 font-bold text-slate-900">{row.entity_name}</td>
-                      <td className="py-3 px-4">
-                        <span className="font-semibold text-slate-900">Kec. {row.kecamatan_name}</span>
-                        <span className="text-slate-600">, Kel. {row.kelurahan_name}</span>
-                      </td>
-                      <td className="py-3 px-4 text-center sk-tabular font-bold text-[#B91C1C]">
-                        {row.metric_value ?? 0}
-                      </td>
-                      <td className="py-3 px-4 text-center sk-tabular font-semibold text-[#B45309]">
-                        {row.secondary_metric ?? 0}
-                      </td>
-                      <td className="py-3 px-4">{renderSeverityText(row.severity_level)}</td>
-                      <td className="py-3 px-4 text-slate-700 max-w-md">{row.notes}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-
-            {effectiveAgency === 'PU' && (
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="bg-[var(--sk-surface-muted)] border-b border-[var(--sk-border)] text-slate-700 font-semibold">
-                    <th scope="col" className="py-3 px-4">Kode Aset</th>
-                    <th scope="col" className="py-3 px-4">Ruas Drainase</th>
-                    <th scope="col" className="py-3 px-4">Kecamatan / Kelurahan</th>
-                    <th scope="col" className="py-3 px-4 text-right">Panjang (m)</th>
-                    <th scope="col" className="py-3 px-4">Kerusakan</th>
-                    <th scope="col" className="py-3 px-4">Status Saluran</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--sk-border-subtle)]">
-                  {filteredRecords.map((row) => (
-                    <tr key={row.id} className="hover:bg-slate-50">
-                      <td className="py-3 px-4 font-mono sk-tabular font-semibold text-[#1D4ED8]">
-                        {row.entity_id}
-                      </td>
-                      <td className="py-3 px-4">
-                        <div className="font-bold text-slate-900">{row.entity_name}</div>
-                        <div className="text-[11px] text-slate-600">{row.notes}</div>
-                      </td>
-                      <td className="py-3 px-4 whitespace-nowrap">
-                        <div className="font-semibold text-slate-900">Kec. {row.kecamatan_name}</div>
-                        <div className="text-[11px] text-slate-600">Kel. {row.kelurahan_name}</div>
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono sk-tabular font-semibold text-slate-900">
-                        {row.metric_value ?? 0} m
-                      </td>
-                      <td className="py-3 px-4">{renderSeverityText(row.severity_level)}</td>
-                      <td className="py-3 px-4 font-medium text-slate-800">{row.status_label}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-
-            {effectiveAgency === 'DLH' && (
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="bg-[var(--sk-surface-muted)] border-b border-[var(--sk-border)] text-slate-700 font-semibold">
-                    <th scope="col" className="py-3 px-4">Kode TPS</th>
-                    <th scope="col" className="py-3 px-4">Nama TPS &amp; Lokasi</th>
-                    <th scope="col" className="py-3 px-4">Kecamatan / Kelurahan</th>
-                    <th scope="col" className="py-3 px-4">Beban Kapasitas</th>
-                    <th scope="col" className="py-3 px-4">Status Angkut</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--sk-border-subtle)]">
-                  {filteredRecords.map((row) => {
-                    const pct = Math.round(row.metric_value ?? 0);
-                    return (
-                      <tr key={row.id} className="hover:bg-slate-50">
-                        <td className="py-3 px-4 font-mono sk-tabular font-semibold text-[#047857]">
-                          {row.entity_id}
-                        </td>
-                        <td className="py-3 px-4">
-                          <div className="font-bold text-slate-900">{row.entity_name}</div>
-                          <div className="text-[11px] text-slate-600">{row.notes}</div>
-                        </td>
-                        <td className="py-3 px-4 whitespace-nowrap">
-                          <div className="font-semibold text-slate-900">Kec. {row.kecamatan_name}</div>
-                          <div className="text-[11px] text-slate-600">Kel. {row.kelurahan_name}</div>
-                        </td>
-                        <td className="py-3 px-4">
-                          <div className="flex items-center gap-2">
-                            <span
-                              className={`font-mono sk-tabular font-bold ${
-                                pct >= 90
-                                  ? 'text-[#B91C1C]'
-                                  : pct >= 75
-                                    ? 'text-[#B45309]'
-                                    : 'text-[#047857]'
-                              }`}
-                            >
-                              {pct}%
-                            </span>
-                            <div className="w-20 h-2 rounded bg-slate-200 overflow-hidden">
-                              <div
-                                className={`h-full rounded ${
-                                  pct >= 90
-                                    ? 'bg-[#B91C1C]'
-                                    : pct >= 75
-                                      ? 'bg-[#C2410C]'
-                                      : 'bg-[#047857]'
-                                }`}
-                                style={{ width: `${Math.min(100, pct)}%` }}
-                              />
-                            </div>
+                  </thead>
+                  <tbody className="divide-y divide-zinc-100 bg-white">
+                    {filteredRecords.map((row) => (
+                      <tr key={row.id} className="hover:bg-zinc-50/80 transition-colors">
+                        <td className="py-3.5 px-4 whitespace-nowrap">
+                          <div className="font-medium text-zinc-950">{row.entity_name}</div>
+                          <div className="font-mono sk-tabular text-[11px] text-zinc-600">
+                            BPS {row.kecamatan_code}
                           </div>
                         </td>
-                        <td className="py-3 px-4">
+                        <td className="py-3.5 px-4 text-zinc-700">{row.pu_summary}</td>
+                        <td className="py-3.5 px-4 text-zinc-700">{row.dlh_summary}</td>
+                        <td className="py-3.5 px-4 text-zinc-700">{row.dinkes_summary}</td>
+                        <td className="py-3.5 px-4 text-zinc-700">{row.dinsos_summary}</td>
+                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center gap-2">
+                            {row.risk_level === 'BELUM' ? (
+                              <span className="text-xs text-zinc-600">Belum ada data</span>
+                            ) : (
+                              <span
+                                className={`font-mono sk-tabular text-[11px] font-medium px-2.5 py-0.5 rounded-full ${
+                                  RISK_LEVEL_BADGE[row.risk_level || 'SEDANG'] ||
+                                  'bg-zinc-100 text-zinc-800'
+                                }`}
+                              >
+                                {row.compound_risk_score} ({formatHumanLabel(row.risk_level)})
+                              </span>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => onJumpTab('map')}
+                              className="h-8 px-2.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-800 text-xs font-medium inline-flex items-center gap-1"
+                            >
+                              <MapPin aria-hidden="true" className="w-3 h-3 text-[#0369A1]" />
+                              <span>Peta</span>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+
+              {effectiveAgency === 'DISDUKCAPIL' && (
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="bg-[#FAFAFB] border-b border-zinc-200/80 font-mono text-[11px] uppercase tracking-wide text-zinc-600">
+                      <th scope="col" className="py-3 px-4 font-medium">NIK</th>
+                      <th scope="col" className="py-3 px-4 font-medium">Nama Lengkap</th>
+                      <th scope="col" className="py-3 px-4 font-medium">Wilayah</th>
+                      <th scope="col" className="py-3 px-4 font-medium">Status SIAK</th>
+                      <th scope="col" className="py-3 px-4 font-medium">Dokumen</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-zinc-100 bg-white">
+                    {filteredRecords.map((row) => (
+                      <tr key={row.id} className="hover:bg-zinc-50/80 transition-colors">
+                        <td className="py-3.5 px-4 font-mono sk-tabular text-zinc-700">{row.entity_id}</td>
+                        <td className="py-3.5 px-4 font-medium text-zinc-950">{row.entity_name}</td>
+                        <td className="py-3.5 px-4">
+                          <span className="text-zinc-900">Kec. {row.kecamatan_name}</span>
+                          <span className="text-zinc-600">, Kel. {row.kelurahan_name}</span>
+                        </td>
+                        <td className="py-3.5 px-4">{renderCapilStatusText(row.status_label)}</td>
+                        <td className="py-3.5 px-4 text-zinc-600">{row.notes}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+
+              {effectiveAgency === 'DINSOS' && (
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="bg-[#FAFAFB] border-b border-zinc-200/80 font-mono text-[11px] uppercase tracking-wide text-zinc-600">
+                      <th scope="col" className="py-3 px-4 font-medium">NIK</th>
+                      <th scope="col" className="py-3 px-4 font-medium">Nama Kepala KK</th>
+                      <th scope="col" className="py-3 px-4 font-medium">Wilayah</th>
+                      <th scope="col" className="py-3 px-4 font-medium">Program DTSEN</th>
+                      <th scope="col" className="py-3 px-4 font-medium">Status</th>
+                      <th scope="col" className="py-3 px-4 font-medium text-right">Cek Silang</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-zinc-100 bg-white">
+                    {filteredRecords.map((row) => (
+                      <tr key={row.id} className="hover:bg-zinc-50/80 transition-colors">
+                        <td className="py-3.5 px-4 font-mono sk-tabular text-zinc-700">{row.entity_id}</td>
+                        <td className="py-3.5 px-4 font-medium text-zinc-950">{row.entity_name}</td>
+                        <td className="py-3.5 px-4">
+                          <span className="text-zinc-900">Kec. {row.kecamatan_name}</span>
+                          <span className="text-zinc-600">, Kel. {row.kelurahan_name}</span>
+                        </td>
+                        <td className="py-3.5 px-4 text-zinc-800">{row.indicator_name}</td>
+                        <td className="py-3.5 px-4">
                           <span
-                            className={`text-xs ${
-                              (row.severity_level || '').toUpperCase() === 'KRITIS'
-                                ? 'font-semibold text-[#9F1239]'
-                                : (row.severity_level || '').toUpperCase() === 'TINGGI'
-                                  ? 'font-semibold text-[#92400E]'
-                                  : 'font-medium text-slate-700'
+                            className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-medium ${
+                              (row.status_label || '').toUpperCase().includes('NONAKTIF') ||
+                              (row.status_label || '').toUpperCase().includes('DIGABUNGKAN')
+                                ? 'bg-zinc-100 text-zinc-700'
+                                : 'bg-[#F0F9FF] text-[#0369A1]'
                             }`}
                           >
                             {row.status_label}
                           </span>
                         </td>
+                        <td className="py-3.5 px-4 text-right">
+                          {row.conflict?.resolution_status === 'OPEN' ? (
+                            <button
+                              type="button"
+                              onClick={() => onSelectAgency('ALL')}
+                              className="h-8 px-2.5 rounded-lg bg-[#FFF1F2] hover:bg-rose-100 text-[#9F1239] text-xs font-medium"
+                            >
+                              {row.conflict.conflict_type === 'STATUS_MISMATCH'
+                                ? 'Lihat Konflik'
+                                : 'Lihat Duplikat'}
+                            </button>
+                          ) : row.conflict ? (
+                            <span className="text-xs font-medium text-[#065F46]">Tersinkron</span>
+                          ) : (
+                            <span className="text-xs text-zinc-600">Sesuai</span>
+                          )}
+                        </td>
                       </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            )}
+                    ))}
+                  </tbody>
+                </table>
+              )}
 
-            {filteredRecords.length === 0 && (
-              <div className="py-12 px-4 text-center space-y-2">
-                <p className="text-xs font-semibold text-slate-800">
-                  Tidak ada baris yang cocok dengan filter atau kata kunci saat ini.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setBucketFilter('ALL');
-                    setSearchQuery('');
-                  }}
-                  className="min-h-[36px] px-3 py-1.5 rounded-md border border-[var(--sk-border)] text-xs font-semibold text-[#1D4ED8] hover:bg-[#EFF6FF]"
-                >
-                  Tampilkan Semua Baris
-                </button>
-              </div>
-            )}
+              {effectiveAgency === 'DINKES' && (
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="bg-[#FAFAFB] border-b border-zinc-200/80 font-mono text-[11px] uppercase tracking-wide text-zinc-600">
+                      <th scope="col" className="py-3 px-4 font-medium">Puskesmas</th>
+                      <th scope="col" className="py-3 px-4 font-medium">Wilayah</th>
+                      <th scope="col" className="py-3 px-4 font-medium text-center">DBD</th>
+                      <th scope="col" className="py-3 px-4 font-medium text-center">Diare</th>
+                      <th scope="col" className="py-3 px-4 font-medium">Status</th>
+                      <th scope="col" className="py-3 px-4 font-medium">Catatan</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-zinc-100 bg-white">
+                    {filteredRecords.map((row) => (
+                      <tr key={row.id} className="hover:bg-zinc-50/80 transition-colors">
+                        <td className="py-3.5 px-4 font-medium text-zinc-950">{row.entity_name}</td>
+                        <td className="py-3.5 px-4">
+                          <span className="text-zinc-900">Kec. {row.kecamatan_name}</span>
+                          <span className="text-zinc-600">, Kel. {row.kelurahan_name}</span>
+                        </td>
+                        <td className="py-3.5 px-4 text-center font-mono sk-tabular font-semibold text-[#9F1239]">
+                          {row.metric_value ?? 0}
+                        </td>
+                        <td className="py-3.5 px-4 text-center font-mono sk-tabular font-medium text-[#92400E]">
+                          {row.secondary_metric ?? 0}
+                        </td>
+                        <td className="py-3.5 px-4">{renderSeverityText(row.severity_level)}</td>
+                        <td className="py-3.5 px-4 text-zinc-600 max-w-md">{row.notes}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+
+              {effectiveAgency === 'PU' && (
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="bg-[#FAFAFB] border-b border-zinc-200/80 font-mono text-[11px] uppercase tracking-wide text-zinc-600">
+                      <th scope="col" className="py-3 px-4 font-medium">Kode Aset</th>
+                      <th scope="col" className="py-3 px-4 font-medium">Ruas Drainase</th>
+                      <th scope="col" className="py-3 px-4 font-medium">Wilayah</th>
+                      <th scope="col" className="py-3 px-4 font-medium text-right">Panjang</th>
+                      <th scope="col" className="py-3 px-4 font-medium">Kerusakan</th>
+                      <th scope="col" className="py-3 px-4 font-medium">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-zinc-100 bg-white">
+                    {filteredRecords.map((row) => (
+                      <tr key={row.id} className="hover:bg-zinc-50/80 transition-colors">
+                        <td className="py-3.5 px-4 font-mono sk-tabular font-medium text-[#0369A1]">
+                          {row.entity_id}
+                        </td>
+                        <td className="py-3.5 px-4">
+                          <div className="font-medium text-zinc-950">{row.entity_name}</div>
+                          <div className="text-[11px] text-zinc-600">{row.notes}</div>
+                        </td>
+                        <td className="py-3.5 px-4 whitespace-nowrap">
+                          <div className="text-zinc-900">Kec. {row.kecamatan_name}</div>
+                          <div className="text-[11px] text-zinc-600">Kel. {row.kelurahan_name}</div>
+                        </td>
+                        <td className="py-3.5 px-4 text-right font-mono sk-tabular font-medium text-zinc-950">
+                          {row.metric_value ?? 0} m
+                        </td>
+                        <td className="py-3.5 px-4">{renderSeverityText(row.severity_level)}</td>
+                        <td className="py-3.5 px-4 text-zinc-700">{row.status_label}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+
+              {effectiveAgency === 'DLH' && (
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="bg-[#FAFAFB] border-b border-zinc-200/80 font-mono text-[11px] uppercase tracking-wide text-zinc-600">
+                      <th scope="col" className="py-3 px-4 font-medium">Kode TPS</th>
+                      <th scope="col" className="py-3 px-4 font-medium">Lokasi TPS</th>
+                      <th scope="col" className="py-3 px-4 font-medium">Wilayah</th>
+                      <th scope="col" className="py-3 px-4 font-medium">Kapasitas</th>
+                      <th scope="col" className="py-3 px-4 font-medium">Status Angkut</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-zinc-100 bg-white">
+                    {filteredRecords.map((row) => {
+                      const pct = Math.round(row.metric_value ?? 0);
+                      return (
+                        <tr key={row.id} className="hover:bg-zinc-50/80 transition-colors">
+                          <td className="py-3.5 px-4 font-mono sk-tabular font-medium text-zinc-900">
+                            {row.entity_id}
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <div className="font-medium text-zinc-950">{row.entity_name}</div>
+                            <div className="text-[11px] text-zinc-600">{row.notes}</div>
+                          </td>
+                          <td className="py-3.5 px-4 whitespace-nowrap">
+                            <div className="text-zinc-900">Kec. {row.kecamatan_name}</div>
+                            <div className="text-[11px] text-zinc-600">Kel. {row.kelurahan_name}</div>
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <div className="flex items-center gap-2">
+                              <span className="font-mono sk-tabular font-medium text-zinc-900">
+                                {pct}%
+                              </span>
+                              <div className="w-16 h-1.5 rounded-full bg-zinc-200 overflow-hidden">
+                                <div
+                                  className={`h-full rounded-full ${
+                                    pct >= 90
+                                      ? 'bg-[#BE123C]'
+                                      : pct >= 75
+                                        ? 'bg-[#D97706]'
+                                        : 'bg-[#18181B]'
+                                  }`}
+                                  style={{ width: `${Math.min(100, pct)}%` }}
+                                />
+                              </div>
+                            </div>
+                          </td>
+                          <td className="py-3.5 px-4 text-zinc-700">{row.status_label}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              )}
+
+              {filteredRecords.length === 0 && (
+                <div className="py-12 px-4 text-center space-y-2.5">
+                  <p className="text-xs font-medium text-zinc-700">
+                    Tidak ada baris yang cocok dengan filter atau kata kunci saat ini.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setBucketFilter('ALL');
+                      setKecamatanFilter(null);
+                      setSearchQuery('');
+                    }}
+                    className="h-8 px-3 rounded-lg border border-zinc-200 text-xs font-medium text-zinc-900 hover:bg-zinc-50"
+                  >
+                    Tampilkan Semua Baris
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </section>
       ) : null}
 
-      {/* 5. Non-Citizen Technical Anomalies (Wilayah / GPS) */}
+      {/* 6. Technical Wilayah / GPS Anomalies */}
       {openOtherConflicts.length > 0 &&
         (effectiveAgency === 'WILAYAH' || effectiveAgency === 'PU' || effectiveAgency === 'DLH') && (
           <section
             aria-label="Anomali standar wilayah dan GPS"
-            className="rounded-lg bg-[#FFFBEB] border border-amber-300 p-4 space-y-2.5"
+            className="rounded-xl bg-[#FFFBEB] border border-amber-200 p-4 space-y-2.5"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-xs font-bold text-[#92400E] flex items-center gap-1.5">
-                <AlertTriangle aria-hidden="true" className="w-4 h-4 text-[#B45309]" />
+              <h2 className="text-xs font-semibold text-[#92400E] flex items-center gap-1.5">
+                <AlertTriangle aria-hidden="true" className="w-4 h-4 text-[#D97706]" />
                 <span>Anomali Standar Wilayah / GPS Terbuka ({openOtherConflicts.length})</span>
               </h2>
               <button
                 type="button"
                 onClick={() => onJumpTab('map')}
-                className="min-h-[36px] px-2.5 py-1 rounded-md text-xs font-semibold text-[#1D4ED8] hover:bg-amber-100/80"
+                className="text-xs font-medium text-[#0369A1] hover:underline"
               >
                 Buka Peta Wilayah
               </button>
@@ -1517,10 +1956,10 @@ export function VervalDashboardTab({
               {openOtherConflicts.map((c) => (
                 <div
                   key={c.id}
-                  className="bg-white rounded-md border border-amber-300 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3"
+                  className="bg-white rounded-lg border border-amber-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3"
                 >
-                  <div className="text-xs text-slate-800">
-                    <span className="font-mono font-bold text-[#92400E] mr-2">
+                  <div className="text-xs text-zinc-800">
+                    <span className="font-mono font-semibold text-[#92400E] mr-2">
                       {c.conflict_code}
                     </span>
                     {c.summary}
@@ -1530,7 +1969,7 @@ export function VervalDashboardTab({
                       type="button"
                       onClick={() => handleResolveConflict(c, 'VERIFIED_SYNCED')}
                       disabled={busyConflictId === c.id}
-                      className="min-h-[38px] px-3 py-1.5 rounded-md bg-[#047857] hover:bg-[#065F46] text-white text-xs font-semibold shrink-0 disabled:opacity-50"
+                      className="h-8 px-3 rounded-lg bg-[#18181B] hover:bg-[#27272A] text-white text-xs font-medium disabled:opacity-50"
                     >
                       {busyConflictId === c.id ? 'Menyimpan...' : 'Tandai Selesai'}
                     </button>
@@ -1540,6 +1979,101 @@ export function VervalDashboardTab({
             </div>
           </section>
         )}
+
+      {/* 7. Quick AI Policy Memo Modal (Escape-closable) */}
+      {memoOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="quick-memo-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+        >
+          <button
+            type="button"
+            aria-label="Tutup jendela memo kebijakan"
+            onClick={() => setMemoOpen(false)}
+            className="fixed inset-0 bg-zinc-950/40"
+          />
+          <div className="relative z-10 w-full max-w-2xl sk-tray shadow-[var(--sk-shadow-overlay)]">
+            <div className="px-3.5 pt-1.5 pb-2.5 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <FileText aria-hidden="true" className="w-4 h-4 text-[#0369A1]" />
+                <h2 id="quick-memo-title" className="sk-mono-label text-zinc-900">
+                  MEMO KEBIJAKAN LINTAS-OPD KOTA MAKASSAR
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMemoOpen(false)}
+                aria-label="Tutup memo"
+                className="h-8 w-8 inline-flex items-center justify-center rounded-lg bg-white border border-zinc-200 text-zinc-600 hover:text-zinc-950"
+              >
+                <X aria-hidden="true" className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="sk-tray-inner p-4 sm:p-5 space-y-3">
+              {memoLoading ? (
+                <div role="status" className="py-10 text-center text-xs text-zinc-600">
+                  Menyusun ringkasan kebijakan dari data lintas-OPD yang tersambung...
+                </div>
+              ) : memoError ? (
+                <div role="alert" className="space-y-3">
+                  <div className="p-3 rounded-lg bg-[#FFF1F2] border border-rose-200 text-xs text-[#9F1239]">
+                    {memoError}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleQuickMemo}
+                    className="h-9 px-3.5 rounded-lg bg-[#18181B] hover:bg-[#27272A] text-white text-xs font-medium"
+                  >
+                    Coba Lagi
+                  </button>
+                </div>
+              ) : memoData ? (
+                <>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono sk-tabular text-[11px] font-medium px-2.5 py-1 rounded-md bg-zinc-100 text-zinc-700">
+                      {memoData.generated_by} ({memoData.latency_ms} ms)
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard.writeText(memoData.briefing_markdown);
+                          setCopiedMemo(true);
+                          setTimeout(() => setCopiedMemo(false), 1800);
+                        }}
+                        className="h-8 px-3 rounded-lg bg-white border border-zinc-200 text-xs font-medium text-zinc-800 hover:bg-zinc-50 inline-flex items-center gap-1.5"
+                      >
+                        {copiedMemo ? (
+                          <Check aria-hidden="true" className="w-3.5 h-3.5 text-[#059669]" />
+                        ) : (
+                          <Copy aria-hidden="true" className="w-3.5 h-3.5" />
+                        )}
+                        <span>{copiedMemo ? 'Disalin' : 'Salin Memo'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMemoOpen(false);
+                          onJumpTab('map');
+                        }}
+                        className="h-8 px-3 rounded-lg bg-[#18181B] hover:bg-[#27272A] text-white text-xs font-medium"
+                      >
+                        Buka Peta
+                      </button>
+                    </div>
+                  </div>
+                  <div className="text-xs text-zinc-800 whitespace-pre-wrap leading-relaxed bg-[#FAFAFB] rounded-xl p-4 border border-zinc-200/80 max-h-[360px] overflow-y-auto">
+                    {memoData.briefing_markdown}
+                  </div>
+                </>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

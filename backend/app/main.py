@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 from contextlib import asynccontextmanager, suppress
 from datetime import datetime, timezone
 from typing import Any
@@ -117,9 +118,13 @@ async def lifespan(_app: FastAPI):
     db = SessionLocal()
     try:
         seed_initial_data(db, force_reset=False)
-        saved_url = db.get(SystemSetting, "colab_ai_url")
-        if saved_url and saved_url.value:
-            ai_client.set_colab_url(saved_url.value)
+        env_ai_url = os.getenv("SATUKOTA_AI_URL", "").strip()
+        if env_ai_url:
+            ai_client.set_colab_url(env_ai_url)
+        else:
+            saved_url = db.get(SystemSetting, "colab_ai_url")
+            if saved_url and saved_url.value:
+                ai_client.set_colab_url(saved_url.value)
     finally:
         db.close()
     watcher = asyncio.create_task(_watch_colab_health())
@@ -141,7 +146,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
