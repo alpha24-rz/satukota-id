@@ -114,8 +114,8 @@ export function App() {
     } catch (err) {
       setDashboardError(
         err instanceof Error
-          ? `Gagal terhubung ke server SATUKOTA AI (${err.message}).`
-          : 'Gagal terhubung ke server SATUKOTA AI. Pastikan backend aktif di port 8000.'
+          ? `Gagal terhubung ke server SIMPUL (${err.message}).`
+          : 'Gagal terhubung ke server SIMPUL. Pastikan backend aktif di port 8000.'
       );
     } finally {
       setLoadingDashboard(false);
@@ -270,7 +270,7 @@ export function App() {
         role="status"
         className="min-h-screen bg-[#F7F7F8] flex items-center justify-center text-sm text-zinc-600"
       >
-        Memeriksa sesi login SATUKOTA AI...
+        Memeriksa sesi login SIMPUL...
       </div>
     );
   }
@@ -400,7 +400,7 @@ export function App() {
                 </div>
                 <div className="space-y-1">
                   <h1 className="text-base font-semibold text-zinc-950">
-                    Koneksi ke Backend SATUKOTA AI Terganggu
+                    Koneksi ke Backend SIMPUL Terganggu
                   </h1>
                   <p className="text-xs text-zinc-600 leading-relaxed">{dashboardError}</p>
                 </div>
@@ -416,7 +416,7 @@ export function App() {
             </div>
           ) : loadingDashboard && !dashboard ? (
             <div role="status" className="py-24 text-center text-sm text-zinc-600">
-              Memuat data interoperabilitas SATUKOTA AI...
+              Memuat data interoperabilitas SIMPUL...
             </div>
           ) : dashboard ? (
             <>
@@ -476,7 +476,7 @@ export function App() {
         <footer className="border-t border-zinc-200/70 bg-white px-4 sm:px-7 py-3.5">
           <div className="max-w-[1360px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-[11px] text-zinc-600">
             <span>
-              SATUKOTA AI Makassar: Indeks SPBE 4,02, Verval DTSEN 559.967 jiwa (Desil 1-5), Konvergensi Stunting Rp 126 M.
+              SIMPUL Makassar: Indeks SPBE 4,02, Verval DTSEN 559.967 jiwa (Desil 1-5), Konvergensi Stunting Rp 126 M.
             </span>
             <span>
               NIK dan nama individu pada demo adalah data sintetis demi kepatuhan UU PDP.

@@ -22,8 +22,10 @@ import type {
   VervalResponse,
 } from './types';
 
-const AUTH_TOKEN_KEY = 'satukota_auth_token';
-const BACKEND_URL_KEY = 'satukota_backend_url';
+const AUTH_TOKEN_KEY = 'simpul_auth_token';
+const LEGACY_AUTH_TOKEN_KEY = 'satukota_auth_token';
+const BACKEND_URL_KEY = 'simpul_backend_url';
+const LEGACY_BACKEND_URL_KEY = 'satukota_backend_url';
 
 let unauthorizedHandler: (() => void) | null = null;
 
@@ -57,8 +59,10 @@ function bootstrapBackendUrlFromQuery(): void {
       const normalized = normalizeBaseUrl(paramUrl);
       if (normalized) {
         window.localStorage.setItem(BACKEND_URL_KEY, normalized);
+        window.localStorage.removeItem(LEGACY_BACKEND_URL_KEY);
       } else {
         window.localStorage.removeItem(BACKEND_URL_KEY);
+        window.localStorage.removeItem(LEGACY_BACKEND_URL_KEY);
       }
       params.delete('api');
       params.delete('backend');
@@ -77,7 +81,9 @@ if (typeof window !== 'undefined') {
 
 export function getApiBaseUrl(): string {
   try {
-    const saved = window.localStorage.getItem(BACKEND_URL_KEY);
+    const saved =
+      window.localStorage.getItem(BACKEND_URL_KEY) ||
+      window.localStorage.getItem(LEGACY_BACKEND_URL_KEY);
     if (saved && saved.trim()) {
       return normalizeBaseUrl(saved);
     }
@@ -93,8 +99,10 @@ export function setApiBaseUrl(rawUrl: string): string {
   try {
     if (normalized) {
       window.localStorage.setItem(BACKEND_URL_KEY, normalized);
+      window.localStorage.removeItem(LEGACY_BACKEND_URL_KEY);
     } else {
       window.localStorage.removeItem(BACKEND_URL_KEY);
+      window.localStorage.removeItem(LEGACY_BACKEND_URL_KEY);
     }
   } catch {
     // Abaikan jika browser membatasi storage
@@ -125,7 +133,10 @@ export function isLocalHostOrigin(): boolean {
 
 export function getAuthToken(): string | null {
   try {
-    return window.localStorage.getItem(AUTH_TOKEN_KEY);
+    return (
+      window.localStorage.getItem(AUTH_TOKEN_KEY) ||
+      window.localStorage.getItem(LEGACY_AUTH_TOKEN_KEY)
+    );
   } catch {
     return null;
   }
@@ -134,6 +145,7 @@ export function getAuthToken(): string | null {
 export function setAuthToken(token: string): void {
   try {
     window.localStorage.setItem(AUTH_TOKEN_KEY, token);
+    window.localStorage.removeItem(LEGACY_AUTH_TOKEN_KEY);
   } catch {
     // Abaikan jika penyimpanan browser dibatasi
   }
@@ -142,6 +154,7 @@ export function setAuthToken(token: string): void {
 export function clearAuthToken(): void {
   try {
     window.localStorage.removeItem(AUTH_TOKEN_KEY);
+    window.localStorage.removeItem(LEGACY_AUTH_TOKEN_KEY);
   } catch {
     // Abaikan jika penyimpanan browser dibatasi
   }

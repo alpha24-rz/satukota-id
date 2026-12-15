@@ -1,4 +1,4 @@
-"""SQLAlchemy 2.0 ORM models for SATUKOTA AI Makassar Unified Data Hub."""
+"""SQLAlchemy 2.0 ORM models for SIMPUL Makassar Unified Data Hub."""
 
 from __future__ import annotations
 

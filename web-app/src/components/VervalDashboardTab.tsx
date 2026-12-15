@@ -532,7 +532,7 @@ export function VervalDashboardTab({
     const a = document.createElement('a');
     const dateStamp = new Date().toISOString().slice(0, 10);
     a.href = url;
-    a.download = `satukota_${effectiveAgency.toLowerCase()}_${dateStamp}.csv`;
+    a.download = `simpul_${effectiveAgency.toLowerCase()}_${dateStamp}.csv`;
     document.body.appendChild(a);
     a.click();
     a.remove();

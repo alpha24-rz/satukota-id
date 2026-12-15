@@ -245,7 +245,7 @@ def detect_budget_vs_field_gaps(db: Session, min_risk_score: float = 60.0) -> li
 
 
 def build_emonev_unified_dashboard(db: Session, tahun: int = 2026) -> dict[str, Any]:
-    """Unified payload powering the E-Monev-styled SATUKOTA AI Makassar Dashboard."""
+    """Unified payload powering the E-Monev-styled SIMPUL Makassar Dashboard."""
     base = build_overview_dashboard(db)
     scale = _year_scale(tahun)
     agencies = base["agencies"]
@@ -436,7 +436,7 @@ def build_emonev_unified_dashboard(db: Session, tahun: int = 2026) -> dict[str, 
             "text": (
                 f"Masih ada {len(pending_agencies)} OPD belum terhubung ({', '.join(pending_agencies)}) sehingga deteksi korelasi belum menyeluruh."
                 if pending_agencies
-                else "5/5 OPD terhubung penuh via SATUKOTA MCP Hub; seluruh 15 kecamatan memiliki profil 360 derajat."
+                else "5/5 OPD terhubung penuh via SIMPUL MCP Hub; seluruh 15 kecamatan memiliki profil 360 derajat."
             ),
         },
         {
@@ -450,7 +450,7 @@ def build_emonev_unified_dashboard(db: Session, tahun: int = 2026) -> dict[str, 
     connected_names = [a["short_name"] for a in agencies if a["sync_status"] != "PENDING_SYNC"]
     connected_label = f" ({', '.join(connected_names)})" if connected_names else ""
     narrative_points = [
-        f"Saat ini {base['kpis']['connected_agencies']} dari {base['kpis']['total_agencies']} instansi Kota Makassar{connected_label} telah terhubung ke SATUKOTA MCP Data Hub dengan {base['kpis']['total_canonical_records']} record kanonik dan skor interoperabilitas {base['kpis']['interoperability_score']}/100.",
+        f"Saat ini {base['kpis']['connected_agencies']} dari {base['kpis']['total_agencies']} instansi Kota Makassar{connected_label} telah terhubung ke SIMPUL MCP Data Hub dengan {base['kpis']['total_canonical_records']} record kanonik dan skor interoperabilitas {base['kpis']['interoperability_score']}/100.",
         f"Total APBD 5 SKPD terpantau Tahun {tahun} sebesar Rp {total_apbd:,} dengan realisasi keuangan Rp {total_realisasi_keuangan:,} ({persen_keuangan}%) dan realisasi fisik {avg_fisik}%.".replace(",", "."),
         f"Dinas PU mencatat realisasi terendah (43,2%) dengan indikasi stagnansi semester 2, yang berkorelasi langsung dengan kondisi drainase kritis di Kec. Manggala dan Panakkukang.",
         (

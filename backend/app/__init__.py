@@ -1,2 +1,2 @@
-"""SATUKOTA AI Backend Package."""
+"""SIMPUL Backend Package."""
 

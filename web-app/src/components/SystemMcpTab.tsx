@@ -35,7 +35,7 @@ const DEFAULT_ARGS: Record<string, Record<string, unknown>> = {
   resolve_data_conflict: {
     conflict_id: 1,
     resolution_status: 'VERIFIED_SYNCED',
-    steward_note: 'Diverifikasi lewat SATUKOTA MCP.',
+    steward_note: 'Diverifikasi lewat SIMPUL MCP.',
   },
   exchange_agency_data: {
     consumer_agency: 'DINSOS',

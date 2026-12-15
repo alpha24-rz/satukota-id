@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "satukota-makassar": {
+    "simpul-makassar": {
       "command": "uv",
       "args": [
         "--directory",
@@ -10,7 +10,7 @@
         "server.py"
       ],
       "env": {
-        "SATUKOTA_API_URL": "http://127.0.0.1:8000"
+        "SIMPUL_API_URL": "http://127.0.0.1:8000"
       }
     }
   }

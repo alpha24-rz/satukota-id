@@ -14,7 +14,8 @@ interface LoginPageProps {
 }
 
 const DEMO_DEFAULT_PASS = 'makassar2026';
-const REMEMBER_USER_KEY = 'satukota_remembered_username';
+const REMEMBER_USER_KEY = 'simpul_remembered_username';
+const LEGACY_REMEMBER_USER_KEY = 'satukota_remembered_username';
 
 const OPD_SHORT_LABELS: Record<string, string> = {
   DISDUKCAPIL: 'Disdukcapil',
@@ -27,14 +28,21 @@ const OPD_SHORT_LABELS: Record<string, string> = {
 export function LoginPage({ onLoginSuccess }: LoginPageProps) {
   const [username, setUsername] = useState(() => {
     try {
-      return window.localStorage.getItem(REMEMBER_USER_KEY) || '';
+      return (
+        window.localStorage.getItem(REMEMBER_USER_KEY) ||
+        window.localStorage.getItem(LEGACY_REMEMBER_USER_KEY) ||
+        ''
+      );
     } catch {
       return '';
     }
   });
   const [rememberMe, setRememberMe] = useState(() => {
     try {
-      return Boolean(window.localStorage.getItem(REMEMBER_USER_KEY));
+      return Boolean(
+        window.localStorage.getItem(REMEMBER_USER_KEY) ||
+        window.localStorage.getItem(LEGACY_REMEMBER_USER_KEY)
+      );
     } catch {
       return false;
     }
@@ -120,8 +128,10 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
     try {
       if (shouldRemember && cleanUser) {
         window.localStorage.setItem(REMEMBER_USER_KEY, cleanUser);
+        window.localStorage.removeItem(LEGACY_REMEMBER_USER_KEY);
       } else {
         window.localStorage.removeItem(REMEMBER_USER_KEY);
+        window.localStorage.removeItem(LEGACY_REMEMBER_USER_KEY);
       }
     } catch {
       // Abaikan jika penyimpanan browser dibatasi
@@ -147,7 +157,7 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
       setError(
         err instanceof Error
           ? err.message
-          : 'Gagal masuk ke SATUKOTA AI. Pastikan server backend aktif.'
+          : 'Gagal masuk ke SIMPUL. Pastikan server backend aktif.'
       );
       if (!isLocalHostOrigin()) {
         setShowBackendConfig(true);
@@ -179,7 +189,7 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
         {/* Purposeful top + bottom scrim leaving center landmarks clear while guaranteeing WCAG AA contrast (R-25) */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-b from-[#071320]/70 via-transparent via-30% to-transparent pointer-events-none"
+          className="absolute inset-0 bg-gradient-to-b from-[#071320]/80 via-[#071320]/35 via-22% to-transparent pointer-events-none"
         />
         <div
           aria-hidden="true"
@@ -187,18 +197,20 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
         />
 
         {/* Top Brand Row */}
-        <div className="relative z-10 flex items-center justify-between gap-3">
-          <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-[#071320]/75 border border-white/15">
-            <span
-              aria-hidden="true"
-              className="w-6 h-6 rounded-md bg-white text-[#091827] font-mono text-[11px] font-bold inline-flex items-center justify-center relative"
-            >
-              <span>SK</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-[#0EA5E9] absolute top-0.5 right-0.5" />
+        <div className="relative z-10 flex items-center justify-between gap-4">
+          <div className="inline-flex items-center gap-3">
+            <img
+              src="/logo-simpul.webp"
+              alt="Logo SIMPUL"
+              width={44}
+              height={44}
+              className="w-10 h-10 sm:w-11 sm:h-11 object-contain shrink-0 drop-shadow-[0_2px_8px_rgba(7,19,32,0.55)]"
+            />
+            <span className="font-extrabold text-xl sm:text-[22px] tracking-[0.04em] leading-none text-white drop-shadow-[0_1px_6px_rgba(7,19,32,0.6)]">
+              SIMPUL
             </span>
-            <span className="font-bold text-sm tracking-tight text-white">SATUKOTA AI</span>
           </div>
-          <span className="font-mono text-[11px] font-medium px-2.5 py-1 rounded-lg bg-[#071320]/70 border border-white/15 text-slate-100">
+          <span className="font-mono text-[11px] font-medium px-2.5 py-1 rounded-lg bg-[#071320]/70 border border-white/15 text-slate-100 shrink-0">
             Kota Makassar
           </span>
         </div>
@@ -216,7 +228,7 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
           </div>
 
           <div className="pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-200">
-            <span>&copy; 2026 SATUKOTA AI &middot; Pemerintah Kota Makassar</span>
+            <span>&copy; 2026 SIMPUL &middot; Pemerintah Kota Makassar</span>
             <span>Kepatuhan UU PDP &amp; SPBE</span>
           </div>
         </div>
@@ -422,7 +434,7 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
 
               <div className="flex gap-2">
                 <label htmlFor="backend-url-input" className="sr-only">
-                  URL Server Backend SATUKOTA AI
+                  URL Server Backend SIMPUL
                 </label>
                 <input
                   id="backend-url-input"

@@ -1,8 +1,8 @@
-# SATUKOTA AI (Satu Data, Satu Kota Makassar)
+# SIMPUL (Kota Makassar)
 
 Jembatan interoperabilitas dan verifikasi silang data lintas-OPD berbasis **Artificial Intelligence (AI)** dan **Model Context Protocol (MCP)** untuk tata kelola pemerintahan Kota Makassar (Hackathon DevFest Makassar, Track 2: E-Governance).
 
-SATUKOTA AI menghubungkan **5 OPD strategis Kota Makassar** (Disdukcapil, Dinas Sosial, Dinas Kesehatan, Dinas PU, dan DLH) tanpa mengganti sistem web internal tiap instansi, menggunakan dua kunci resmi Satu Data Indonesia:
+SIMPUL menghubungkan **5 OPD strategis Kota Makassar** (Disdukcapil, Dinas Sosial, Dinas Kesehatan, Dinas PU, dan DLH) tanpa mengganti sistem web internal tiap instansi, menggunakan dua kunci resmi Satu Data Indonesia:
 
 1. **Verval Individu (Kunci NIK & Nama)**: rekonsiliasi dua arah penerima DTSEN Dinas Sosial terhadap rujukan kependudukan SIAK Disdukcapil untuk mendeteksi penerima meninggal, pindah keluar, atau terdaftar ganda dengan masking UU PDP bawaan.
 2. **Korelasi Wilayah (15 Kode Kecamatan BPS `737101-737115`)**: penyatuan laporan drainase PU, beban TPS DLH, surveilans DBD/diare/stunting Dinkes, dan sebaran DTSEN Dinsos pada 15 kecamatan Kota Makassar.
@@ -12,10 +12,10 @@ SATUKOTA AI menghubungkan **5 OPD strategis Kota Makassar** (Disdukcapil, Dinas 
 ## Struktur Proyek
 
 - `backend/`: FastAPI Core Backend, SQLAlchemy 2.0 (SQLite WAL), Auth JWT + RBAC 2 peran, AI Hybrid Client (Colab Pro GPU + Fallback Lokal), UU PDP API Gateway, dan jembatan 10 MCP Tools.
-- `web-app/`: Aplikasi web React + TypeScript + Tailwind CSS (arah visual *Civic Ledger* di `DESIGN.md`).
+- `web-app/`: Aplikasi web React + TypeScript + Tailwind CSS (arah visual *Minimal Neutral Civic Workspace* di `DESIGN.md`).
 - `colab/`: Notebook all-in-one Google Colab (`satukota_backend_colab.ipynb`) untuk menjalankan Backend FastAPI + GPU AI Engine sekaligus lewat Cloudflare Tunnel.
 - `ai-service/`: Notebook AI standalone (`satukota_ai_colab.ipynb`) dan server inferensi `BAAI/bge-m3` + `BAAI/bge-reranker-v2-m3` + LLM opsional.
-- `mcp-server/`: Server MCP resmi (`satukota-makassar-mcp`) untuk klien AI eksternal.
+- `mcp-server/`: Server MCP resmi (`simpul-makassar-mcp`) untuk klien AI eksternal.
 - `datasets/`: Dataset sintetis 5 OPD Kota Makassar (225 baris utama lintas 15 kecamatan) + file uji format/delimiter berbeda di `datasets/uji_coba/`.
 - `docs/`: Dokumen profil proyek (`SATUKOTA_AI_Makassar_Profil_Proyek.pdf`), referensi berita Desil DTSEN (`Referensi_Berita_Desil_DTSEN_Makassar.pdf` & `.md`), diskusi produk, dan panduan demo.
 

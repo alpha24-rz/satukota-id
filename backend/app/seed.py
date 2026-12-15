@@ -239,7 +239,7 @@ def seed_initial_data(
             db,
             actor_role="SYSTEM_ORCHESTRATOR",
             actor_agency="DISKOMINFO",
-            target_agency="SATUKOTA_DATA_HUB",
+            target_agency="SIMPUL_DATA_HUB",
             action_type="CLEAN_RESET",
             resource_summary="Workspace dibersihkan (0/5 OPD terhubung). Siap menerima unggahan CSV/JSON dari tiap OPD.",
             pii_masked=True,
@@ -469,7 +469,7 @@ def seed_initial_data(
         db,
         actor_role="SYSTEM_ORCHESTRATOR",
         actor_agency="DISKOMINFO",
-        target_agency="SATUKOTA_DATA_HUB",
+        target_agency="SIMPUL_DATA_HUB",
         action_type="INITIAL_BOOTSTRAP",
         resource_summary=(
             f"Inisialisasi Makassar Unified Data Hub dari /datasets: "
@@ -495,7 +495,7 @@ def seed_initial_data(
     db.add_all(
         [
             McpCallLog(
-                caller="SATUKOTA_HUB",
+                caller="SIMPUL_HUB",
                 tool_name="list_makassar_agencies",
                 arguments_json="{}",
                 result_summary=f"5 OPD dimuat ({total_seeded} baris baseline): PU, DLH, Disdukcapil aktif; Dinkes & Dinsos menunggu sync",
@@ -504,7 +504,7 @@ def seed_initial_data(
                 created_at=_ts(1),
             ),
             McpCallLog(
-                caller="SATUKOTA_HUB",
+                caller="SIMPUL_HUB",
                 tool_name="detect_budget_vs_field_gaps",
                 arguments_json='{"min_risk_score": 60}',
                 result_summary="Terdeteksi kesenjangan serapan Dinas PU (43,2%) vs kondisi drainase kritis Manggala & Panakkukang",

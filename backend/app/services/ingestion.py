@@ -237,7 +237,7 @@ def commit_ingestion(
         db,
         actor_role=actor_role,
         actor_agency=actor_agency or agency_code,
-        target_agency="SATUKOTA_DATA_HUB",
+        target_agency="SIMPUL_DATA_HUB",
         action_type="OPD_DATA_SYNC",
         resource_summary=(
             f"Sinkronisasi {len(new_records)} baris dari {filename} ({agency_code}) via {engine_used}; "

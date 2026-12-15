@@ -1,10 +1,10 @@
-# DESIGN.md: SATUKOTA AI (Kota Makassar)
+# DESIGN.md: SIMPUL (Kota Makassar)
 
-Dokumen arah visual resmi untuk antarmuka **SATUKOTA AI**, platform jembatan verifikasi silang data antar-OPD Pemerintah Kota Makassar.
+Dokumen arah visual resmi untuk antarmuka **SIMPUL**, platform jembatan verifikasi silang data antar-OPD Pemerintah Kota Makassar.
 
 ## 1. Identitas & Pembacaan Desain
 
-- **Produk**: SATUKOTA AI (Satu Data, Satu Kota Makassar)
+- **Produk**: SIMPUL (Sistem Interoperabilitas & Verifikasi Data Lintas-OPD Kota Makassar)
 - **Pengguna Utama**: Tim Walidata & Koordinator Satu Data (Diskominfo & Bappeda Kota Makassar), Operator OPD, serta Pimpinan Kota.
 - **Bahasa Visual**: *Minimal Neutral Civic Workspace* (putih murni `#FFFFFF` + bingkai abu sangat halus `#F7F7F8` / `#F6F6F7` + tinta gelap netral `#18181B` + satu aksen tipis Sky Blue `#0369A1` / `#0EA5E9` hanya pada titik fokus aktif).
 - **Dial**: `ENERGY 1 / RHYTHM 2 / MOTION 1`

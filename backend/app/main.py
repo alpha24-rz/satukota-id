@@ -1,4 +1,4 @@
-"""SATUKOTA AI: FastAPI Core Interoperability & Cross-OPD Governance Backend."""
+"""SIMPUL: FastAPI Core Interoperability & Cross-OPD Governance Backend."""
 
 from __future__ import annotations
 
@@ -118,7 +118,7 @@ async def lifespan(_app: FastAPI):
     db = SessionLocal()
     try:
         seed_initial_data(db, force_reset=False)
-        env_ai_url = os.getenv("SATUKOTA_AI_URL", "").strip()
+        env_ai_url = (os.getenv("SIMPUL_AI_URL") or os.getenv("SATUKOTA_AI_URL") or "").strip()
         if env_ai_url:
             ai_client.set_colab_url(env_ai_url)
         else:
@@ -137,7 +137,7 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="SATUKOTA AI: Makassar Cross-OPD Interoperability & Governance Hub",
+    title="SIMPUL: Makassar Cross-OPD Interoperability & Governance Hub",
     description="API Inti Interoperabilitas Data Antar-Instansi Berbasis AI Kota Makassar (Hackathon DevFest Makassar)",
     version="1.0.0",
     lifespan=lifespan,
@@ -156,7 +156,7 @@ app.add_middleware(
 def health() -> dict[str, Any]:
     return {
         "status": "ok",
-        "service": "SATUKOTA AI Core Backend",
+        "service": "SIMPUL Core Backend",
         "ai": ai_client.get_status(),
     }
 
@@ -333,7 +333,7 @@ def api_mcp_manifest(current_user: User = Depends(require_walidata)) -> dict[str
         **MCP_TOOL_MANIFEST,
         "mcp_client_config": {
             "mcpServers": {
-                "satukota-makassar": {
+                "simpul-makassar": {
                     "command": "uv",
                     "args": [
                         "--directory",
@@ -342,7 +342,7 @@ def api_mcp_manifest(current_user: User = Depends(require_walidata)) -> dict[str
                         "python",
                         "server.py",
                     ],
-                    "env": {"SATUKOTA_API_URL": "http://127.0.0.1:8000"},
+                    "env": {"SIMPUL_API_URL": "http://127.0.0.1:8000"},
                 }
             }
         },
@@ -925,7 +925,7 @@ async def api_demo_reset(
         db,
         actor_role=actor_label_for(current_user),
         actor_agency=actor_agency_for(current_user),
-        target_agency="SATUKOTA_DATA_HUB",
+        target_agency="SIMPUL_DATA_HUB",
         action_type="DEMO_RESET",
         resource_summary=f"Reset demo ({mode}) dijalankan oleh {current_user.username}.",
         pii_masked=True,

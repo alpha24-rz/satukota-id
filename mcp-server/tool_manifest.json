@@ -1,5 +1,5 @@
 {
-  "server_name": "satukota-makassar-mcp",
+  "server_name": "simpul-makassar-mcp",
   "version": "1.0.0",
   "description": "Official Model Context Protocol (MCP) Server untuk interoperabilitas data 5 OPD Kota Makassar (PU, DLH, Disdukcapil, Dinkes, Dinsos) & E-Monev.",
   "tools": [
@@ -53,7 +53,7 @@
     },
     {
       "name": "sync_opd_dataset",
-      "description": "Menyinkronkan dataset mentah OPD ke SATUKOTA Data Hub: AI Schema Mapping, normalisasi 15 kecamatan BPS Makassar, dan deteksi konflik otomatis.",
+      "description": "Menyinkronkan dataset mentah OPD ke SIMPUL Data Hub: AI Schema Mapping, normalisasi 15 kecamatan BPS Makassar, dan deteksi konflik otomatis.",
       "inputSchema": {
         "type": "object",
         "properties": {

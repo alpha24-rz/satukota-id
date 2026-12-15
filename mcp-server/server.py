@@ -1,5 +1,5 @@
 """
-SATUKOTA AI — Official Model Context Protocol (MCP) Server for Kota Makassar
+SIMPUL: Official Model Context Protocol (MCP) Server for Kota Makassar
 Menjadi "colokan standar" (USB-C) yang menghubungkan data 5 OPD Kota Makassar
 (Dinas PU, DLH, Disdukcapil, Dinkes, Dinsos) + E-Monev ke AI Agent & Dashboard.
 
@@ -21,15 +21,15 @@ from typing import Any
 import httpx
 from mcp.server.mcpserver import MCPServer
 
-API_BASE_URL = os.getenv("SATUKOTA_API_URL", "http://127.0.0.1:8000").rstrip("/")
-HTTP_TIMEOUT = float(os.getenv("SATUKOTA_API_TIMEOUT", "15.0"))
+API_BASE_URL = (os.getenv("SIMPUL_API_URL") or os.getenv("SATUKOTA_API_URL") or "http://127.0.0.1:8000").rstrip("/")
+HTTP_TIMEOUT = float(os.getenv("SIMPUL_API_TIMEOUT") or os.getenv("SATUKOTA_API_TIMEOUT") or "15.0")
 
 mcp = MCPServer(
-    name="satukota-makassar-mcp",
-    title="SATUKOTA AI — Kota Makassar Cross-OPD MCP Server",
+    name="simpul-makassar-mcp",
+    title="SIMPUL: Kota Makassar Cross-OPD MCP Server",
     version="1.0.0",
     instructions=(
-        "Server MCP resmi SATUKOTA AI untuk interoperabilitas data lintas-OPD Kota Makassar "
+        "Server MCP resmi SIMPUL untuk interoperabilitas data lintas-OPD Kota Makassar "
         "(Dinas PU, DLH, Disdukcapil, Dinkes, Dinsos) dan E-Monev. Semua data warga "
         "dilindungi masking UU PDP dan setiap akses dicatat ke Audit Trail SPBE."
     ),
@@ -54,7 +54,7 @@ def _call_backend_tool(tool_name: str, arguments: dict[str, Any]) -> str:
             {
                 "status": "ERROR",
                 "tool": tool_name,
-                "error": f"Gagal menghubungi SATUKOTA Core Backend di {API_BASE_URL}: {exc}",
+                "error": f"Gagal menghubungi SIMPUL Core Backend di {API_BASE_URL}: {exc}",
             },
             indent=2,
             ensure_ascii=False,
@@ -72,7 +72,7 @@ def _read_backend_resource(uri: str) -> str:
 
 
 # =============================================================================
-# 9 MCP TOOLS — Standar Interoperabilitas Antar-OPD & E-Monev Kota Makassar
+# 10 MCP TOOLS: Standar Interoperabilitas Antar-OPD & E-Monev Kota Makassar
 # =============================================================================
 
 
@@ -99,7 +99,7 @@ def map_opd_schema(agency_code: str, use_sample: bool = True) -> str:
 
 @mcp.tool()
 def sync_opd_dataset(agency_code: str) -> str:
-    """Menyinkronkan dataset mentah OPD (DINKES, DINSOS, PU, DLH) ke SATUKOTA Data Hub: AI Schema Mapping, normalisasi 15 kecamatan BPS Makassar, dan deteksi konflik otomatis."""
+    """Menyinkronkan dataset mentah OPD (DINKES, DINSOS, PU, DLH) ke SIMPUL Data Hub: AI Schema Mapping, normalisasi 15 kecamatan BPS Makassar, dan deteksi konflik otomatis."""
     return _call_backend_tool("sync_opd_dataset", {"agency_code": agency_code})
 
 
@@ -128,7 +128,7 @@ def list_cross_opd_conflicts(status: str = "OPEN") -> str:
 def resolve_data_conflict(
     conflict_id: int,
     resolution_status: str,
-    steward_note: str = "Diverifikasi melalui SATUKOTA MCP Server.",
+    steward_note: str = "Diverifikasi melalui SIMPUL MCP Server.",
 ) -> str:
     """Menyelesaikan atau meneruskan temuan konflik data lintas-OPD (VERIFIED_SYNCED, SENT_TO_OPD, DISMISSED) oleh Data Steward dan mencatat Audit Trail SPBE."""
     return _call_backend_tool(
@@ -165,42 +165,42 @@ def generate_executive_briefing(tahun: int = 2026) -> str:
 
 
 # =============================================================================
-# 5 MCP RESOURCES — Read-Only URI Terstandar
+# 5 MCP RESOURCES: Read-Only URI Terstandar
 # =============================================================================
 
 
-@mcp.resource("satukota://makassar/kecamatan")
+@mcp.resource("simpul://makassar/kecamatan")
 def resource_kecamatan() -> str:
     """Master 15 Kecamatan BPS Kota Makassar beserta profil risiko lintas-OPD."""
-    return _read_backend_resource("satukota://makassar/kecamatan")
+    return _read_backend_resource("simpul://makassar/kecamatan")
 
 
-@mcp.resource("satukota://makassar/emonev/2026")
+@mcp.resource("simpul://makassar/emonev/2026")
 def resource_emonev_2026() -> str:
     """Snapshot E-Monev Kota Makassar 2026 (APBD, sumber dana, jenis belanja, realisasi 5 SKPD)."""
-    return _read_backend_resource("satukota://makassar/emonev/2026")
+    return _read_backend_resource("simpul://makassar/emonev/2026")
 
 
-@mcp.resource("satukota://makassar/policies")
+@mcp.resource("simpul://makassar/policies")
 def resource_policies() -> str:
     """Matriks kebijakan berbagi data antar-OPD (SPBE & UU PDP)."""
-    return _read_backend_resource("satukota://makassar/policies")
+    return _read_backend_resource("simpul://makassar/policies")
 
 
-@mcp.resource("satukota://makassar/audit-logs/recent")
+@mcp.resource("simpul://makassar/audit-logs/recent")
 def resource_audit_logs() -> str:
     """30 log audit SPBE terbaru."""
-    return _read_backend_resource("satukota://makassar/audit-logs/recent")
+    return _read_backend_resource("simpul://makassar/audit-logs/recent")
 
 
-@mcp.resource("satukota://makassar/ai-metrics")
+@mcp.resource("simpul://makassar/ai-metrics")
 def resource_ai_metrics() -> str:
     """Benchmark evaluasi akurasi AI (Schema Mapping, Wilayah Alignment, Entity Resolution F1)."""
-    return _read_backend_resource("satukota://makassar/ai-metrics")
+    return _read_backend_resource("simpul://makassar/ai-metrics")
 
 
 # =============================================================================
-# 2 MCP PROMPTS — Workflow Eksekutif Siap Pakai
+# 2 MCP PROMPTS: Workflow Eksekutif Siap Pakai
 # =============================================================================
 
 
@@ -208,7 +208,7 @@ def resource_ai_metrics() -> str:
 def briefing_walikota_makassar() -> str:
     """Menyusun memo eksekutif 1 halaman bagi Wali Kota Makassar lintas 5 OPD & E-Monev."""
     return (
-        "Anda adalah Asisten Intelijen Tata Kelola Kota Makassar (SATUKOTA AI). "
+        "Anda adalah Asisten Intelijen Tata Kelola Kota Makassar (SIMPUL). "
         "Panggil tool `list_makassar_agencies`, `get_emonev_summary`, `detect_budget_vs_field_gaps`, "
         "dan `list_cross_opd_conflicts` secara berurutan. Lalu susun Briefing Eksekutif 1 halaman "
         "dalam Bahasa Indonesia untuk Wali Kota Makassar mencakup: (1) status keterhubungan 5 OPD, "
@@ -229,7 +229,7 @@ def audit_bansos_lintas_opd() -> str:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="SATUKOTA AI — Kota Makassar MCP Server")
+    parser = argparse.ArgumentParser(description="SIMPUL: Kota Makassar MCP Server")
     parser.add_argument(
         "--transport",
         choices=["stdio", "streamable-http", "sse"],

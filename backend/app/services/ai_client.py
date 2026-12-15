@@ -1,5 +1,5 @@
 """
-Hybrid AI Client for SATUKOTA AI:
+Hybrid AI Client for SIMPUL:
 - Primary: Remote Google Colab GPU Inference Service (intfloat/multilingual-e5-base via cloudflared)
 - Fallback: Lightweight Local ML Engine (scikit-learn TF-IDF + value-pattern heuristics + fuzzy matching)
   so the DevFest Makassar stage demo never crashes even if venue Wi-Fi drops.
@@ -578,10 +578,10 @@ class HybridAIClient:
         pending = context.get("pending_agencies", [])
 
         lines = [
-            "### Memo Kebijakan Eksekutif: SATUKOTA AI Kota Makassar",
+            "### Memo Kebijakan Eksekutif: SIMPUL Kota Makassar",
             "",
             "**1. Status Interoperabilitas Data Antar-OPD (SPBE Substantif)**",
-            f"- Saat ini **{kpis.get('connected_agencies', 0)}/{kpis.get('total_agencies', 5)} OPD** telah terhubung ke SATUKOTA MCP Hub dengan **{kpis.get('total_canonical_records', 0)} record** dan skor interoperabilitas **{kpis.get('interoperability_score', 0)}/100**.",
+            f"- Saat ini **{kpis.get('connected_agencies', 0)}/{kpis.get('total_agencies', 5)} OPD** telah terhubung ke SIMPUL MCP Hub dengan **{kpis.get('total_canonical_records', 0)} record** dan skor interoperabilitas **{kpis.get('interoperability_score', 0)}/100**.",
         ]
         if pending:
             lines.append(
@@ -603,7 +603,7 @@ class HybridAIClient:
             )
         else:
             lines.append(
-                "- Belum ada lonjakan konflik DTSEN; tetap aktifkan validasi silang otomatis Dinsos <-> Disdukcapil melalui SATUKOTA MCP."
+                "- Belum ada lonjakan konflik DTSEN; tetap aktifkan validasi silang otomatis Dinsos <-> Disdukcapil melalui SIMPUL MCP."
             )
 
         return {

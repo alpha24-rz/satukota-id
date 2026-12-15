@@ -1,4 +1,4 @@
-"""End-to-end pytest suite for SATUKOTA AI Auth + RBAC (2 Peran) + 0/5 Bidirectional Sync."""
+"""End-to-end pytest suite for SIMPUL Auth + RBAC (2 Peran) + 0/5 Bidirectional Sync."""
 
 from __future__ import annotations
 

@@ -28,7 +28,7 @@ bearer_scheme = HTTPBearer(auto_error=False)
 
 
 def _get_jwt_secret() -> bytes:
-    env_secret = os.getenv("SATUKOTA_JWT_SECRET", "").strip()
+    env_secret = (os.getenv("SIMPUL_JWT_SECRET") or os.getenv("SATUKOTA_JWT_SECRET") or "").strip()
     if env_secret:
         return env_secret.encode("utf-8")
     if JWT_SECRET_FILE.exists():

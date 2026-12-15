@@ -34,7 +34,7 @@ interface NavItem {
 
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return 'SK';
+  if (parts.length === 0) return 'SP';
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
 }
@@ -148,19 +148,19 @@ export function Sidebar({
       {/* Top Workspace Card */}
       <div className="p-3.5 shrink-0 flex items-center gap-2">
         <div className="flex-1 min-w-0 rounded-xl bg-white border border-zinc-200/90 shadow-[var(--sk-shadow-card)] px-3 py-2.5 flex items-center gap-2.5">
-          <div
-            aria-hidden="true"
-            className="w-8 h-8 rounded-lg bg-[#18181B] text-white font-mono text-xs font-semibold flex items-center justify-center shrink-0 relative"
-          >
-            <span>SK</span>
-            <span className="w-1.5 h-1.5 rounded-full bg-[#38BDF8] absolute top-1.5 right-1.5" />
-          </div>
+          <img
+            src="/logo-simpul.webp"
+            alt="Logo SIMPUL"
+            width={36}
+            height={36}
+            className="w-9 h-9 object-contain shrink-0"
+          />
           <div className="min-w-0">
             <div className="text-[11px] font-medium text-zinc-600 leading-tight truncate">
               {currentUser.role === 'WALIDATA' ? 'Pemkot Makassar' : currentUser.agency_name}
             </div>
-            <div className="font-bold text-[13px] text-zinc-950 leading-tight truncate mt-0.5">
-              SATUKOTA AI
+            <div className="font-extrabold text-sm tracking-[0.02em] text-zinc-950 leading-tight truncate mt-0.5">
+              SIMPUL
             </div>
           </div>
         </div>
@@ -178,7 +178,7 @@ export function Sidebar({
       </div>
 
       {/* Clean Grouped Navigation */}
-      <nav aria-label="Navigasi utama SATUKOTA AI" className="flex-1 px-3.5 py-2 space-y-5 overflow-y-auto">
+      <nav aria-label="Navigasi utama SIMPUL" className="flex-1 px-3.5 py-2 space-y-5 overflow-y-auto">
         <div className="space-y-0.5">
           <div className="px-3 pb-1.5 text-[11px] font-medium text-zinc-600">
             Menu Utama
@@ -288,7 +288,7 @@ export function Sidebar({
           id="mobile-sidebar"
           role="dialog"
           aria-modal="true"
-          aria-label="Menu navigasi SATUKOTA AI"
+          aria-label="Menu navigasi SIMPUL"
           className="fixed inset-0 z-50 lg:hidden flex"
         >
           <button

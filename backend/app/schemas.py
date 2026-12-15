@@ -1,4 +1,4 @@
-"""Pydantic v2 request and response schemas for SATUKOTA AI."""
+"""Pydantic v2 request and response schemas for SIMPUL."""
 
 from __future__ import annotations
 

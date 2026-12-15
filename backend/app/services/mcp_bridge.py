@@ -1,4 +1,4 @@
-"""MCP Tool Registry, Live Executor, and Audit Logger shared between Web Inspector & SATUKOTA MCP Server."""
+"""MCP Tool Registry, Live Executor, and Audit Logger shared between Web Inspector & SIMPUL MCP Server."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from .governance import log_audit, simulate_inter_opd_exchange
 from .ingestion import commit_ingestion, preview_schema_mapping
 
 MCP_TOOL_MANIFEST: dict[str, Any] = {
-    "server_name": "satukota-makassar-mcp",
+    "server_name": "simpul-makassar-mcp",
     "version": "1.0.0",
     "protocol": "Model Context Protocol (MCP)",
     "description": "Standar konektor AI & interoperabilitas data lintas 5 OPD Kota Makassar (PU, DLH, Disdukcapil, Dinkes, Dinsos) + E-Monev dengan proteksi UU PDP.",
@@ -76,7 +76,7 @@ MCP_TOOL_MANIFEST: dict[str, Any] = {
         },
         {
             "name": "sync_opd_dataset",
-            "description": "Menyinkronkan dataset mentah OPD ke SATUKOTA Data Hub: menjalankan AI Schema Mapping, normalisasi 15 kecamatan BPS Makassar, dan deteksi konflik otomatis.",
+            "description": "Menyinkronkan dataset mentah OPD ke SIMPUL Data Hub: menjalankan AI Schema Mapping, normalisasi 15 kecamatan BPS Makassar, dan deteksi konflik otomatis.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -200,28 +200,28 @@ MCP_TOOL_MANIFEST: dict[str, Any] = {
     ],
     "resources": [
         {
-            "uri": "satukota://makassar/kecamatan",
+            "uri": "simpul://makassar/kecamatan",
             "name": "Master 15 Kecamatan Kota Makassar",
             "description": "Daftar 15 kecamatan BPS Kota Makassar beserta koordinat, populasi, dan profil risiko lintas-OPD.",
         },
         {
-            "uri": "satukota://makassar/emonev/2026",
+            "uri": "simpul://makassar/emonev/2026",
             "name": "Snapshot E-Monev Kota Makassar 2026",
             "description": "Ringkasan APBD, DPA, sumber dana, jenis belanja, dan realisasi 5 SKPD Kota Makassar.",
         },
         {
-            "uri": "satukota://makassar/policies",
+            "uri": "simpul://makassar/policies",
             "name": "Matriks Kebijakan Berbagi Data SPBE",
             "description": "Aturan izin akses dan masking PII antar-instansi sesuai UU PDP.",
         },
         {
-            "uri": "satukota://makassar/audit-logs/recent",
+            "uri": "simpul://makassar/audit-logs/recent",
             "name": "Log Audit SPBE Terbaru",
             "description": "30 catatan terbaru pertukaran API, sinkronisasi OPD, dan resolusi konflik.",
         },
         {
-            "uri": "satukota://makassar/ai-metrics",
-            "name": "Benchmark Evaluasi AI LONTARA",
+            "uri": "simpul://makassar/ai-metrics",
+            "name": "Benchmark Evaluasi AI SIMPUL",
             "description": "Skor akurasi AI Schema Mapping, Normalisasi Wilayah Makassar, dan Entity Resolution F1-Score.",
         },
     ],
@@ -443,7 +443,7 @@ def execute_mcp_tool(
         elif tool_name == "resolve_data_conflict":
             cid = int(args["conflict_id"])
             new_status = str(args.get("resolution_status", "VERIFIED_SYNCED")).upper()
-            note = str(args.get("steward_note", "Diverifikasi melalui SATUKOTA MCP Server."))
+            note = str(args.get("steward_note", "Diverifikasi melalui SIMPUL MCP Server."))
             conflict = db.get(DataConflict, cid)
             if not conflict:
                 raise ValueError(f"Konflik ID {cid} tidak ditemukan")
@@ -521,11 +521,12 @@ def execute_mcp_tool(
 
 
 def read_mcp_resource(db: Session, uri: str) -> dict[str, Any]:
-    if uri == "satukota://makassar/kecamatan":
+    normalized_uri = uri.replace("satukota://", "simpul://", 1)
+    if normalized_uri == "simpul://makassar/kecamatan":
         return build_kecamatan_profiles(db)
-    if uri == "satukota://makassar/emonev/2026":
+    if normalized_uri == "simpul://makassar/emonev/2026":
         return build_emonev_unified_dashboard(db, tahun=2026)
-    if uri == "satukota://makassar/policies":
+    if normalized_uri == "simpul://makassar/policies":
         rows = db.execute(select(DataSharingPolicy).order_by(DataSharingPolicy.id)).scalars().all()
         return {
             "policies": [
@@ -541,7 +542,7 @@ def read_mcp_resource(db: Session, uri: str) -> dict[str, Any]:
                 for p in rows
             ]
         }
-    if uri == "satukota://makassar/audit-logs/recent":
+    if normalized_uri == "simpul://makassar/audit-logs/recent":
         rows = db.execute(select(AuditLog).order_by(AuditLog.id.desc()).limit(30)).scalars().all()
         return {
             "logs": [
@@ -557,7 +558,7 @@ def read_mcp_resource(db: Session, uri: str) -> dict[str, Any]:
                 for l in rows
             ]
         }
-    if uri == "satukota://makassar/ai-metrics":
+    if normalized_uri == "simpul://makassar/ai-metrics":
         return {"status": ai_client.get_status(), "metrics": ai_client.get_metrics()}
     raise ValueError(f"Resource URI tidak dikenal: {uri}")
 
