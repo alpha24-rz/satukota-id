@@ -210,7 +210,7 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
               SIMPUL
             </span>
           </div>
-          <span className="font-mono text-[11px] font-medium px-2.5 py-1 rounded-lg bg-[#071320]/70 border border-white/15 text-slate-100 shrink-0">
+          <span className="font-mono text-[11px] font-medium px-2.5 py-1 text-slate-100 shrink-0">
             Kota Makassar
           </span>
         </div>
